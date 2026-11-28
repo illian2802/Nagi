@@ -1,12 +1,13 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+use std::io::Write;
 use std::{
     env, fs,
     path::{Path, PathBuf},
     process,
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -648,7 +649,11 @@ impl Browser {
         if !self.tabs.iter().any(|tab| tab.id == id) {
             return;
         }
+        if self.active_tab == id {
+            return;
+        }
         if let Some(view) = self.active_view() {
+            set_memory_usage_level(view, false);
             let _ = view.set_visible(false);
         }
         self.active_tab = id;
@@ -878,7 +883,9 @@ impl Browser {
             }
             _ => return,
         }
-        let _ = save_json(&self.preferences_file, &self.preferences);
+        if let Err(error) = save_json(&self.preferences_file, &self.preferences) {
+            eprintln!("Impossible d’enregistrer les réglages : {error}");
+        }
         self.save_last_page();
         self.sync_toolbar();
     }
@@ -995,25 +1002,15 @@ fn profile_directory() -> Result<PathBuf, Box<dyn std::error::Error>> {
 }
 
 fn load_bookmarks(path: &std::path::Path) -> Vec<Bookmark> {
-    fs::read(path)
-        .ok()
-        .and_then(|data| serde_json::from_slice(&data).ok())
-        .unwrap_or_default()
+    load_json_or_default(path)
 }
 
 fn load_preferences(path: &Path) -> Preferences {
-    fs::read(path)
-        .ok()
-        .and_then(|data| serde_json::from_slice(&data).ok())
-        .unwrap_or_default()
+    load_json_or_default(path)
 }
 
 fn load_last_page(path: &Path) -> Option<String> {
-    fs::read(path)
-        .ok()
-        .and_then(|data| serde_json::from_slice::<Option<String>>(&data).ok())
-        .flatten()
-        .filter(|url| is_web_url(url))
+    load_json_or_default::<Option<String>>(path).filter(|url| is_web_url(url))
 }
 
 fn is_web_url(value: &str) -> bool {
@@ -1196,16 +1193,88 @@ fn normalize_language(value: &str) -> &'static str {
     }
 }
 
-fn load_json_or_default<T: DeserializeOwned>(path: &Path) -> Vec<T> {
-    fs::read(path)
-        .ok()
-        .and_then(|data| serde_json::from_slice(&data).ok())
+fn load_json_or_default<T: DeserializeOwned + Default>(path: &Path) -> T {
+    let data = match fs::read(path) {
+        Ok(data) => data,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return T::default(),
+        Err(error) => {
+            eprintln!("Impossible de lire {} : {error}", path.display());
+            return T::default();
+        }
+    };
+    match serde_json::from_slice(&data) {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("Données Nagi invalides dans {} : {error}", path.display());
+            preserve_corrupt_file(path);
+            T::default()
+        }
+    }
+}
+
+fn preserve_corrupt_file(path: &Path) {
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
+        .as_secs();
+    let backup = path.with_extension(format!("corrupt-{timestamp}.json"));
+    if let Err(error) = fs::rename(path, &backup) {
+        eprintln!("Impossible de préserver {} : {error}", path.display());
+    } else {
+        eprintln!("Fichier endommagé déplacé vers : {}", backup.display());
+    }
 }
 
 fn save_json<T: Serialize>(path: &Path, value: &T) -> std::io::Result<()> {
     let data = serde_json::to_vec_pretty(value).map_err(std::io::Error::other)?;
-    fs::write(path, data)
+    static TEMP_FILE_COUNTER: AtomicU64 = AtomicU64::new(0);
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let filename = path.file_name().ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "chemin de fichier invalide",
+        )
+    })?;
+
+    let (temporary_path, mut temporary_file) = (0..16)
+        .find_map(|_| {
+            let counter = TEMP_FILE_COUNTER.fetch_add(1, Ordering::Relaxed);
+            let temporary_path = parent.join(format!(
+                ".{}.{}.{}.tmp",
+                filename.to_string_lossy(),
+                process::id(),
+                counter
+            ));
+            match fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&temporary_path)
+            {
+                Ok(file) => Some(Ok((temporary_path, file))),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => None,
+                Err(error) => Some(Err(error)),
+            }
+        })
+        .unwrap_or_else(|| {
+            Err(std::io::Error::new(
+                std::io::ErrorKind::AlreadyExists,
+                "impossible de créer un fichier temporaire unique",
+            ))
+        })?;
+
+    let result = (|| {
+        temporary_file.write_all(&data)?;
+        temporary_file.sync_all()?;
+        drop(temporary_file);
+        fs::rename(&temporary_path, path)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(temporary_path);
+    }
+    result
 }
 
 fn downloads_directory() -> PathBuf {
@@ -1288,8 +1357,7 @@ fn unique_download_path(directory: &Path, filename: &str) -> PathBuf {
 }
 
 fn save_bookmarks(path: &std::path::Path, bookmarks: &[Bookmark]) -> std::io::Result<()> {
-    let data = serde_json::to_vec_pretty(bookmarks).map_err(std::io::Error::other)?;
-    fs::write(path, data)
+    save_json(path, bookmarks)
 }
 
 fn point_in_polygon(x: f32, y: f32, points: &[(f32, f32)]) -> bool {

@@ -21,7 +21,7 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Check release tag and set version
+      - name: Set release version
         shell: pwsh
         run: |
           $tag = $env:GITHUB_REF_NAME
@@ -29,8 +29,14 @@ jobs:
           $version = $Matches[1]
           "NAGI_RELEASE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
           $manifest = Get-Content rust/app/Cargo.toml -Raw
-          $manifest = [regex]::Replace($manifest, '(?m)^version = "[^"]+"', "version = `"$version`"", 1)
-          Set-Content rust/app/Cargo.toml $manifest -NoNewline
+          $manifest = [regex]::Replace($manifest, '(?m)^version = "[^"]+"', "version = `"$version`"")
+          if ($manifest -notmatch "(?m)^version = `"$([regex]::Escape($version))`"$") { throw 'Could not set Cargo package version.' }
+          [System.IO.File]::WriteAllText((Resolve-Path rust/app/Cargo.toml), $manifest, [System.Text.UTF8Encoding]::new($false))
+          $lock = Get-Content rust/app/Cargo.lock -Raw
+          $lockPattern = '(?s)(\[\[package\]\]\r?\nname = "nagi-browser"\r?\nversion = ")[^"]+("'
+          $lock = [regex]::Replace($lock, $lockPattern, "`${1}$version`${2}")
+          if ($lock -notmatch "(?s)\[\[package\]\]\r?\nname = `"nagi-browser`"\r?\nversion = `"$([regex]::Escape($version))`"") { throw 'Could not set locked Nagi package version.' }
+          [System.IO.File]::WriteAllText((Resolve-Path rust/app/Cargo.lock), $lock, [System.Text.UTF8Encoding]::new($false))
           $setup = Get-Content installer/Nagi.iss -Raw
           $setup = $setup -replace '#define MyAppVersion "[^"]+"', "#define MyAppVersion `"$version`""
           $setup = $setup -replace 'OutputBaseFilename=Nagi-Setup-[^\r\n]+', "OutputBaseFilename=Nagi-Setup-$version"
@@ -43,7 +49,7 @@ jobs:
         env:
           NAGI_GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          cargo build --release --manifest-path rust/app/Cargo.toml
+          cargo build --release --locked --manifest-path rust/app/Cargo.toml
           Copy-Item rust/app/target/release/nagi-browser.exe nagi-browser.exe
       - name: Build installer payload
         shell: pwsh
@@ -101,17 +107,22 @@ jobs:
           python3 - "$version" <<'PY'
           from pathlib import Path
           import re, sys
-          path = Path("rust/app/Cargo.toml")
-          text = path.read_text()
-          text, count = re.subn(r'(?m)^version = "[^"]+"', f'version = "{sys.argv[1]}"', text, count=1)
+          version = sys.argv[1]
+          manifest = Path("rust/app/Cargo.toml")
+          text, count = re.subn(r'(?m)^version = "[^"]+"', f'version = "{version}"', manifest.read_text(), count=1)
           if count != 1:
-              raise SystemExit("Could not update Cargo package version")
-          path.write_text(text)
+              raise SystemExit("Could not set Cargo package version")
+          manifest.write_text(text)
+          lock = Path("rust/app/Cargo.lock")
+          text, count = re.subn(r'(?s)(\[\[package\]\]\nname = "nagi-browser"\nversion = ")[^"]+("', rf'\g<1>{version}\g<2>', lock.read_text(), count=1)
+          if count != 1:
+              raise SystemExit("Could not set locked Nagi package version")
+          lock.write_text(text)
           PY
       - name: Build macOS browser
         env:
           NAGI_GITHUB_REPOSITORY: ${{ github.repository }}
-        run: cargo build --release --target "${{ matrix.target }}" --manifest-path rust/app/Cargo.toml
+        run: cargo build --release --locked --target "${{ matrix.target }}" --manifest-path rust/app/Cargo.toml
       - name: Upload macOS browser binary
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -185,7 +196,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
         with:
           targets: x86_64-unknown-linux-gnu
-      - name: Check release tag and set version
+      - name: Set release version
         shell: bash
         run: |
           if [[ "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
@@ -197,17 +208,22 @@ jobs:
           python3 - "$version" <<'PY'
           from pathlib import Path
           import re, sys
-          path = Path("rust/app/Cargo.toml")
-          text = path.read_text()
-          text, count = re.subn(r'(?m)^version = "[^"]+"', f'version = "{sys.argv[1]}"', text, count=1)
+          version = sys.argv[1]
+          manifest = Path("rust/app/Cargo.toml")
+          text, count = re.subn(r'(?m)^version = "[^"]+"', f'version = "{version}"', manifest.read_text(), count=1)
           if count != 1:
-              raise SystemExit("Could not update Cargo package version")
-          path.write_text(text)
+              raise SystemExit("Could not set Cargo package version")
+          manifest.write_text(text)
+          lock = Path("rust/app/Cargo.lock")
+          text, count = re.subn(r'(?s)(\[\[package\]\]\nname = "nagi-browser"\nversion = ")[^"]+("', rf'\g<1>{version}\g<2>', lock.read_text(), count=1)
+          if count != 1:
+              raise SystemExit("Could not set locked Nagi package version")
+          lock.write_text(text)
           PY
       - name: Build Linux browser
         env:
           NAGI_GITHUB_REPOSITORY: ${{ github.repository }}
-        run: cargo build --release --target x86_64-unknown-linux-gnu --manifest-path rust/app/Cargo.toml
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu --manifest-path rust/app/Cargo.toml
       - name: Package Linux archive
         run: |
           mkdir -p dist/Nagi-Linux-x86_64

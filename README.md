@@ -40,6 +40,7 @@ A universal Apple silicon and Intel build is prepared for validation. It will be
 - Reopen recently closed tabs with `Ctrl+Shift+T` on Windows/Linux or `⌘+Shift+T` on macOS
 - Basic filtering of known advertising and tracking domains on Windows
 - WebView2 password-save prompts on Windows; Nagi does not currently provide a separate password manager on macOS or Linux
+- Inactive-tab memory pressure is reduced through WebView2 on Windows; Nagi does not enforce a fixed memory limit
 - Proton VPN controls: on Linux, connect or disconnect with the official Proton VPN CLI and select a country; on Windows and macOS, open the official Proton VPN app. Linux VPN connections route traffic for the whole device and require the Proton CLI to be installed and signed in.
 
 On Windows and macOS, the Proton VPN control opens Proton's official app; connection state and region are managed there. Nagi does not collect or store Proton credentials.

@@ -8,6 +8,9 @@
 /Nagi-Linux-x86_64.tar.gz
 /Nagi-Linux-x86_64/
 /Nagi.app/
+Nagi-0.4.0-Source/
+Nagi-Installateur-*.zip
+*.rcgu.o
 *.pdb
 ~Nagi-Installer*
 /.venv/

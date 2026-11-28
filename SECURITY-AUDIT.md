@@ -1,28 +1,32 @@
-# Nagi security and reliability review
+# Nagi security and reliability notes
 
-Review scope: the Windows Rust/WebView2 app, toolbar update flow, static download site, Cargo dependency lockfile, and GitHub release workflow. This is a source review plus targeted tests; it is not a formal penetration test or a guarantee that every possible defect has been found.
+This document records the current design limits and the follow-up fixes made after the 0.5.0 source review. It is not a penetration test or a guarantee that every defect has been found.
 
-## Fixed in this revision
+## Data and privacy
 
-- Updated `cookie` from 0.18.2 to 0.18.3 and `time` from 0.3.45 to 0.3.47 to address RustSec advisories RUSTSEC-2026-0594 and RUSTSEC-2026-0009. The minimum Rust version is now 1.88, required by the patched `time` release.
-- The updater checks on startup, opens Settings when a newer stable release is found, rejects malformed or non-GitHub installer URLs, times out network requests, clears stale installer URLs, and lets the user retry a check after an “up to date” result.
-- The Rust side now permits opening only the exact HTTPS asset path for the configured GitHub release repository.
-- The release workflow now builds with read-only repository permission and publishes in a separate write-only job. Checkout no longer persists credentials, actions are pinned to full commit SHAs, and the release build uses the committed dependency lockfile.
-- Added a Content Security Policy and a restrictive Permissions Policy to the static site.
-- Added automated checks for release URL validation, script-scheme search input, and ad-block host boundaries.
+- Browser profile data is stored locally in the operating system's per-user application-data directory. It includes WebView cookies and site data, bookmarks, history, preferences, and download metadata.
+- Windows password prompts and autofill are provided by WebView2. Nagi does not implement a separate encrypted password vault; password saving is unavailable in the macOS and Linux builds.
+- Browsing history and bookmarks are local files. They are not synchronized or encrypted by Nagi.
+- Updates are checked against GitHub Releases. The user opens and installs an offered update; Nagi does not silently install executable files.
+- The update URL is restricted to the configured GitHub repository and the expected platform asset path.
+- The ad blocker is a small list of known advertising and tracking hosts on Windows. It is not a full filter-list engine. The control is hidden on macOS and Linux, where blocking is not implemented.
 
-## Audit results
+## Reliability changes
 
-- RustSec audit of the Windows dependency set: **0 vulnerabilities** after the lockfile updates.
-- The all-target lockfile still reports `proc-macro-error` as unmaintained and `glib` as having an unsound iterator. Neither appears in the Windows target dependency tree used by Nagi; they are present for other platforms in Cargo’s cross-platform lockfile.
-- The updater and toolbar UI were exercised with mocked GitHub releases: newer release notification, safe download action, retry after “up to date,” stale-URL clearing, and invalid asset rejection all passed.
-- All 4 Rust unit tests passed. `cargo fmt -- --check` and Clippy with warnings denied passed. The GitHub Actions workflow could not be executed against a real repository because no GitHub repository exists yet.
+- JSON profile files are written through a temporary file and replacement to reduce the chance that an interrupted save destroys the previous copy.
+- Invalid JSON profile files are moved aside as recovery copies before Nagi falls back to defaults.
+- Inactive Windows WebView2 tabs are assigned the low memory usage target when switching tabs.
+- Release builds use the committed dependency lockfile after synchronizing the app package version with the release tag.
+- The regular build workflow compiles Windows, Linux, and macOS targets. A successful build does not replace interactive testing on each operating system.
 
-## Remaining setup and limitations
+## Remaining limitations
 
-- No GitHub repository exists yet. The release workflow embeds the actual `owner/repository` automatically when GitHub builds a tagged release, but the current local executable and the website config cannot be connected to a nonexistent repository. The site’s `site/config.js` still needs the real public repository slug after one is created.
-- Installers already on users’ computers do not gain the updater retroactively. Users must install the first release built by GitHub Actions; later stable releases will be detected at startup.
-- Updates are offered for user confirmation and opened through the default browser. Nagi does not download or install them silently, and it currently does not verify a downloaded installer’s Authenticode signature or checksum.
-- The installer and browser are unsigned. A code-signing certificate and a signed release process would reduce Windows SmartScreen warnings and strengthen publisher verification.
-- The ad blocker is a small domain list, not a full content-filter engine. It cannot remove every ad, especially first-party ads.
-- Password saving is delegated to WebView2’s profile; Nagi does not provide its own encrypted password-vault format or sync service.
+- Memory use depends on WebView engine processes and the sites open. Nagi does not enforce a 500 MB cap.
+- macOS and Linux do not have Nagi-managed password saving or the built-in ad blocker.
+- The macOS app is unsigned and not notarized, and is not attached to public releases.
+- Linux releases target x86_64 systems with WebKitGTK 4.1. Other architectures and distributions need separate validation.
+- A green CI build only confirms compilation; it does not verify toolbar behavior in Linux desktop environments or virtual machines.
+
+## Review scope
+
+The review covers the Rust browser app, the update flow, profile persistence, release workflows, and the static download site. Automated security and platform behavior checks must be run separately before calling a release fully verified.
