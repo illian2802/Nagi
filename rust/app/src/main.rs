@@ -1,6 +1,10 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+mod firebase;
+
 use std::io::Write;
+#[cfg(target_os = "linux")]
+use std::time::{Duration, Instant};
 use std::{
     env, fs,
     path::{Path, PathBuf},
@@ -9,12 +13,8 @@ use std::{
         Arc,
         atomic::{AtomicBool, AtomicU64, Ordering},
     },
-    time::{SystemTime, UNIX_EPOCH},
-};
-#[cfg(target_os = "linux")]
-use std::{
     thread,
-    time::{Duration, Instant},
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 use serde::de::DeserializeOwned;
@@ -38,6 +38,7 @@ use wry::{
 };
 #[cfg(target_os = "linux")]
 use wry::{WebViewBuilderExtUnix, WebViewExtUnix};
+use zeroize::Zeroize;
 
 const TOOLBAR_HEIGHT: f64 = 108.0;
 const TOOLBAR_OVERLAY_HEIGHT: f64 = 560.0;
@@ -61,7 +62,6 @@ const AD_HOSTS: &[&str] = &[
     "scorecardresearch.com",
 ];
 
-#[derive(Debug)]
 enum AppEvent {
     ToolbarMessage(String),
     HomeMessage {
@@ -83,9 +83,24 @@ enum AppEvent {
         connected: Option<bool>,
         status: String,
     },
+    AccountFinished(AccountTaskResult),
 }
 
-#[derive(Debug, Deserialize)]
+enum AccountTaskResult {
+    SignedIn {
+        session: firebase::Session,
+        snapshot: Option<firebase::Snapshot>,
+        message: String,
+    },
+    Synced {
+        session: firebase::Session,
+        snapshot: firebase::Snapshot,
+    },
+    PasswordReset(String),
+    Failed(String),
+}
+
+#[derive(Deserialize)]
 struct ToolbarCommand {
     action: String,
     url: Option<String>,
@@ -95,6 +110,8 @@ struct ToolbarCommand {
     preference: Option<String>,
     value: Option<String>,
     country: Option<String>,
+    email: Option<String>,
+    password: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -185,6 +202,10 @@ struct Browser {
     vpn_connected: bool,
     vpn_busy: bool,
     vpn_status: String,
+    firebase_session: Option<firebase::Session>,
+    account_busy: bool,
+    account_sync_pending: bool,
+    account_message: String,
 }
 
 impl Browser {
@@ -279,6 +300,10 @@ impl Browser {
                 "external"
             }
             .into(),
+            firebase_session: None,
+            account_busy: false,
+            account_sync_pending: false,
+            account_message: String::new(),
         };
         if initial_inputs.is_empty() {
             let last_page = if browser.preferences.restore_last_page {
@@ -294,6 +319,7 @@ impl Browser {
         }
         #[cfg(target_os = "linux")]
         browser.check_proton_vpn_status();
+        browser.restore_firebase_session();
         Ok(browser)
     }
 
@@ -522,6 +548,7 @@ impl Browser {
                 self.vpn_status = status;
                 self.sync_toolbar();
             }
+            AppEvent::AccountFinished(result) => self.handle_account_result(result),
         }
     }
 
@@ -615,6 +642,18 @@ impl Browser {
                 #[cfg(target_os = "linux")]
                 open_external_url("https://protonvpn.com/support/linux-vpn-setup");
             }
+            "account-sign-in" | "account-sign-up" => {
+                if let (Some(email), Some(password)) = (command.email, command.password) {
+                    self.start_account_auth(command.action == "account-sign-up", email, password);
+                }
+            }
+            "account-password-reset" => {
+                if let Some(email) = command.email {
+                    self.start_password_reset(email);
+                }
+            }
+            "account-sign-out" => self.sign_out_account(),
+            "account-sync" => self.start_account_sync(false),
             "popover-state" => self.set_popover_open(command.open.unwrap_or(false)),
             "set-preference" => {
                 if let (Some(key), Some(value)) = (command.preference, command.value) {
@@ -763,6 +802,11 @@ impl Browser {
                 ,"update_repository": option_env!("NAGI_GITHUB_REPOSITORY").unwrap_or("")
                 ,"update_asset": update_asset_name()
                 ,"platform": if cfg!(target_os = "macos") { "macos" } else if cfg!(target_os = "linux") { "linux" } else { "windows" }
+                ,"account_configured": firebase::Config::load().is_ok()
+                ,"account_signed_in": self.firebase_session.is_some()
+                ,"account_email": self.firebase_session.as_ref().map(|session| session.email.as_str()).unwrap_or("")
+                ,"account_busy": self.account_busy
+                ,"account_message": self.account_message
             }
         });
         let script = format!("window.nagiSetState({state});");
@@ -888,6 +932,7 @@ impl Browser {
         }
         self.save_last_page();
         self.sync_toolbar();
+        self.start_account_sync(true);
     }
 
     fn save_last_page(&self) {
@@ -922,6 +967,233 @@ impl Browser {
             eprintln!("Impossible d’enregistrer les favoris : {error}");
         }
         self.sync_toolbar();
+        self.start_account_sync(true);
+    }
+
+    fn restore_firebase_session(&mut self) {
+        if firebase::Config::load().is_err() || self.account_busy {
+            return;
+        }
+        let Ok(refresh_token) = firebase::load_refresh_token() else {
+            return;
+        };
+        self.account_busy = true;
+        self.account_message = "Restoring your Nagi account…".to_owned();
+        let proxy = self.proxy.clone();
+        let snapshot = self.local_sync_snapshot();
+        thread::spawn(move || {
+            let result = firebase::refresh_session(&refresh_token).and_then(|session| {
+                let mut status = "Account restored.".to_owned();
+                let (session, snapshot) = match firebase::sync_snapshot(&session, snapshot, false) {
+                    Ok((session, snapshot)) => (session, Some(snapshot)),
+                    Err(error) => {
+                        status = format!("Account restored. Sync failed: {error}");
+                        (session, None)
+                    }
+                };
+                if firebase::store_refresh_token(&session.refresh_token).is_err() {
+                    status = "Account restored for this session, but secure storage could not save the renewed session.".to_owned();
+                }
+                Ok::<_, String>((session, snapshot, status))
+            });
+            let event = match result {
+                Ok((session, snapshot, message)) => AccountTaskResult::SignedIn {
+                    session,
+                    snapshot,
+                    message,
+                },
+                Err(error) => {
+                    // Keep the stored refresh token on network or service errors so a
+                    // temporary outage does not silently sign the user out. Firebase
+                    // marks revoked/expired refresh tokens with this definitive error.
+                    if error == "Your session expired. Sign in again." {
+                        let _ = firebase::clear_refresh_token();
+                    }
+                    AccountTaskResult::Failed(error)
+                }
+            };
+            let _ = proxy.send_event(AppEvent::AccountFinished(event));
+        });
+    }
+
+    fn local_sync_snapshot(&self) -> firebase::Snapshot {
+        firebase::Snapshot {
+            bookmarks: self.bookmarks.clone(),
+            preferences: self.preferences.clone(),
+        }
+    }
+
+    fn start_account_auth(&mut self, create_account: bool, email: String, mut password: String) {
+        if self.account_busy {
+            password.zeroize();
+            return;
+        }
+        let email = email.trim().to_owned();
+        if email.is_empty() || email.len() > 254 || password.is_empty() || password.len() > 256 {
+            password.zeroize();
+            self.account_message = "Enter a valid email address and a password.".to_owned();
+            self.sync_toolbar();
+            return;
+        }
+        self.account_busy = true;
+        self.account_message = if create_account {
+            "Creating your account…"
+        } else {
+            "Signing in…"
+        }
+        .to_owned();
+        self.sync_toolbar();
+        let proxy = self.proxy.clone();
+        let snapshot = self.local_sync_snapshot();
+        thread::spawn(move || {
+            let auth = if create_account {
+                firebase::sign_up(&email, &mut password)
+            } else {
+                firebase::sign_in(&email, &mut password)
+            };
+            let event = match auth {
+                Ok(session) => {
+                    let mut message = "Signed in. Syncing bookmarks and settings…".to_owned();
+                    if firebase::store_refresh_token(&session.refresh_token).is_err() {
+                        message = "Signed in, but this system could not save the session securely. You may need to sign in again next time.".to_owned();
+                    }
+                    match firebase::sync_snapshot(&session, snapshot, false) {
+                        Ok((session, snapshot)) => AccountTaskResult::SignedIn {
+                            session,
+                            snapshot: Some(snapshot),
+                            message: "Account ready. Bookmarks and settings are synced.".to_owned(),
+                        },
+                        Err(error) => AccountTaskResult::SignedIn {
+                            session,
+                            snapshot: None,
+                            message: format!("{message} Sync is not ready: {error}"),
+                        },
+                    }
+                }
+                Err(error) => AccountTaskResult::Failed(error),
+            };
+            let _ = proxy.send_event(AppEvent::AccountFinished(event));
+        });
+    }
+
+    fn start_password_reset(&mut self, email: String) {
+        if self.account_busy {
+            return;
+        }
+        let email = email.trim().to_owned();
+        if email.is_empty() || email.len() > 254 {
+            self.account_message = "Enter your account email first.".to_owned();
+            self.sync_toolbar();
+            return;
+        }
+        self.account_busy = true;
+        self.account_message = "Sending a password reset email…".to_owned();
+        self.sync_toolbar();
+        let proxy = self.proxy.clone();
+        thread::spawn(move || {
+            let result = firebase::send_password_reset(&email)
+                .map(|()| "Password reset email sent. Check your inbox.".to_owned())
+                .unwrap_or_else(|error| error);
+            let _ = proxy.send_event(AppEvent::AccountFinished(AccountTaskResult::PasswordReset(
+                result,
+            )));
+        });
+    }
+
+    fn start_account_sync(&mut self, prefer_local_preferences: bool) {
+        if self.account_busy {
+            self.account_sync_pending = true;
+            return;
+        }
+        let Some(session) = self.firebase_session.as_ref() else {
+            return;
+        };
+        let session = firebase::clone_session_for_task(session);
+        let snapshot = self.local_sync_snapshot();
+        let proxy = self.proxy.clone();
+        self.account_busy = true;
+        self.account_message = "Syncing bookmarks and settings…".to_owned();
+        self.sync_toolbar();
+        thread::spawn(move || {
+            let result = firebase::sync_snapshot(&session, snapshot, prefer_local_preferences)
+                .and_then(|(session, snapshot)| {
+                    firebase::store_refresh_token(&session.refresh_token)
+                        .map(|()| (session, snapshot))
+                });
+            let result = match result {
+                Ok((session, snapshot)) => AccountTaskResult::Synced { session, snapshot },
+                Err(error) => AccountTaskResult::Failed(format!("Sync failed: {error}")),
+            };
+            let _ = proxy.send_event(AppEvent::AccountFinished(result));
+        });
+    }
+
+    fn sign_out_account(&mut self) {
+        if self.account_busy {
+            return;
+        }
+        self.firebase_session = None;
+        self.account_busy = false;
+        self.account_sync_pending = false;
+        self.account_message =
+            "Signed out. Your local bookmarks and settings remain on this device.".to_owned();
+        let _ = firebase::clear_refresh_token();
+        self.sync_toolbar();
+    }
+
+    fn handle_account_result(&mut self, result: AccountTaskResult) {
+        self.account_busy = false;
+        match result {
+            AccountTaskResult::SignedIn {
+                session,
+                snapshot,
+                message,
+            } => {
+                self.firebase_session = Some(session);
+                if self.account_sync_pending {
+                    self.account_sync_pending = false;
+                    self.account_message = "Syncing recent changes…".to_owned();
+                    self.start_account_sync(true);
+                    return;
+                } else {
+                    if let Some(snapshot) = snapshot {
+                        self.apply_sync_snapshot(snapshot);
+                    }
+                    self.account_message = message;
+                }
+            }
+            AccountTaskResult::Synced { session, snapshot } => {
+                self.firebase_session = Some(session);
+                if self.account_sync_pending {
+                    self.account_sync_pending = false;
+                    self.account_message = "Syncing recent changes…".to_owned();
+                    self.start_account_sync(true);
+                    return;
+                } else {
+                    self.apply_sync_snapshot(snapshot);
+                    self.account_message = "Bookmarks and settings synced.".to_owned();
+                }
+            }
+            AccountTaskResult::PasswordReset(message) | AccountTaskResult::Failed(message) => {
+                self.account_message = message;
+            }
+        }
+        self.sync_toolbar();
+    }
+
+    fn apply_sync_snapshot(&mut self, snapshot: firebase::Snapshot) {
+        self.bookmarks = snapshot.bookmarks;
+        self.preferences = snapshot.preferences;
+        self.ad_blocking_enabled
+            .store(self.preferences.ad_blocking, Ordering::Relaxed);
+        if let Err(error) = save_bookmarks(&self.bookmarks_file, &self.bookmarks) {
+            eprintln!("Impossible d’enregistrer les favoris synchronisés : {error}");
+        }
+        if let Err(error) = save_json(&self.preferences_file, &self.preferences) {
+            eprintln!("Impossible d’enregistrer les réglages synchronisés : {error}");
+        }
+        self.save_last_page();
+        self.sync_home();
     }
 }
 
@@ -1225,7 +1497,7 @@ fn preserve_corrupt_file(path: &Path) {
     }
 }
 
-fn save_json<T: Serialize>(path: &Path, value: &T) -> std::io::Result<()> {
+fn save_json<T: Serialize + ?Sized>(path: &Path, value: &T) -> std::io::Result<()> {
     let data = serde_json::to_vec_pretty(value).map_err(std::io::Error::other)?;
     static TEMP_FILE_COUNTER: AtomicU64 = AtomicU64::new(0);
     let parent = path

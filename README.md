@@ -35,6 +35,7 @@ A universal Apple silicon and Intel build is prepared for validation. It will be
 - Tabs, back and forward, reload and keyboard shortcuts
 - New-tab page with search and quick links
 - Persistent bookmarks, history, preferences and downloads
+- Optional Nagi account with Firebase email sign-in and sync for bookmarks and browser settings
 - Dark mode and 14 interface languages
 - Restore the last page on startup, with a setting to disable it
 - Reopen recently closed tabs with `Ctrl+Shift+T` on Windows/Linux or `⌘+Shift+T` on macOS
@@ -69,3 +70,11 @@ Browser profiles:
 Version tags build a Windows installer and a Linux x86_64 archive. GitHub Actions also compiles macOS Apple silicon and Intel builds and packages a universal app for validation; the unsigned app is not attached to public releases. Nagi checks GitHub Releases for its platform's matching asset. Updates open in the default browser and are installed by the user; they are never applied silently.
 
 The Linux release currently targets Ubuntu 24.04 or compatible x86_64 desktops with WebKitGTK 4.1. The macOS build remains unavailable for public download until Apple Developer signing and notarization are configured.
+
+## Nagi account setup
+
+Nagi uses Firebase Authentication (email/password) and Cloud Firestore. The public Firebase Web app configuration is in `rust/app/firebase-config.json`; Firebase Web API keys identify the project and are not service-account credentials. Do not put a Firebase service-account JSON file or private key in the browser.
+
+Enable **Email/Password** in Firebase Authentication. Create a Firestore database and publish the rules from `firestore.rules` in the Firebase Console under **Firestore Database → Rules**. The rules let each signed-in account access only its own `users/{uid}/sync/*` documents. If these steps are missing, sign-in may work while cloud sync is denied.
+
+Nagi stores the refresh token in the operating system credential store. It synchronizes bookmarks and browser preferences; browsing history, passwords, cookies, and downloads stay on the device. Cloud bookmarks and settings are not end-to-end encrypted by Nagi.

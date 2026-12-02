@@ -7,6 +7,8 @@ This document records the current design limits and the follow-up fixes made aft
 - Browser profile data is stored locally in the operating system's per-user application-data directory. It includes WebView cookies and site data, bookmarks, history, preferences, and download metadata.
 - Windows password prompts and autofill are provided by WebView2. Nagi does not implement a separate encrypted password vault; password saving is unavailable in the macOS and Linux builds.
 - Browsing history and bookmarks are local files. They are not synchronized or encrypted by Nagi.
+- Nagi accounts use Firebase Authentication. Only bookmarks and browser preferences are synchronized through Firestore; passwords, browsing history, cookies, and downloads stay local. The Firebase refresh token is stored in the operating system credential store where available.
+- Firestore access is restricted by `firestore.rules` to the authenticated user's own UID path. These rules must be published in the Firebase Console before account sync works. The Firebase Web API key in the app config is public project identification, not a private credential; Firestore rules remain the access boundary.
 - Updates are checked against GitHub Releases. The user opens and installs an offered update; Nagi does not silently install executable files.
 - The update URL is restricted to the configured GitHub repository and the expected platform asset path.
 - The ad blocker is a small list of known advertising and tracking hosts on Windows. It is not a full filter-list engine. The control is hidden on macOS and Linux, where blocking is not implemented.
@@ -26,6 +28,7 @@ This document records the current design limits and the follow-up fixes made aft
 - The macOS app is unsigned and not notarized, and is not attached to public releases.
 - Linux releases target x86_64 systems with WebKitGTK 4.1. Other architectures and distributions need separate validation.
 - A green CI build only confirms compilation; it does not verify toolbar behavior in Linux desktop environments or virtual machines.
+- Nagi does not yet provide account deletion or a web-based account recovery flow beyond Firebase password reset email.
 
 ## Review scope
 

@@ -76,6 +76,12 @@
     .settings-panel { display: grid; gap: 12px; padding: 12px 8px 4px; }
     .setting-row { display: grid; gap: 6px; color: #596875; font-size: 12px; }
     .setting-row select { width: 100%; padding: 8px 10px; border: 1px solid #dce2e8; border-radius: 7px; background: #fff; color: #17212e; font: inherit; }
+    .account-panel { display: grid; gap: 9px; }
+    .account-field { display: grid; gap: 4px; color: #53636e; font-size: 11px; }
+    .account-field input { width: 100%; box-sizing: border-box; border: 1px solid #d7dfe4; border-radius: 6px; padding: 7px 8px; background: #fff; color: #17252f; }
+    .account-user-email { overflow-wrap: anywhere; color: #53636e; font-size: 12px; }
+    .account-link { justify-self: start; border: 0; padding: 2px 0; background: transparent; color: #287c70; font-size: 11px; cursor: pointer; }
+    .account-panel button:disabled { opacity: .55; cursor: default; }
     .setting-check { display: flex; align-items: center; gap: 9px; color: #455461; font-size: 12px; }
     .setting-check input { width: 15px; height: 15px; margin: 0; accent-color: #278a79; }
     .vpn-panel { display: grid; gap: 7px; padding: 10px; border: 1px solid #dce2e8; border-radius: 8px; background: #f8fafb; }
@@ -174,6 +180,26 @@
       <label class="setting-row"><span data-i18n="language">Langue de l’interface</span>
         <select id="language-select"></select>
       </label>
+      <section class="vpn-panel account-panel" id="account-panel" aria-labelledby="account-title">
+        <strong id="account-title">Nagi account</strong>
+        <div id="account-auth-controls">
+          <label class="account-field"><span id="account-email-label">Email</span><input id="account-email" type="email" autocomplete="email" maxlength="254"></label>
+          <label class="account-field"><span id="account-password-label">Password</span><input id="account-password" type="password" autocomplete="current-password" maxlength="256"></label>
+          <div class="vpn-actions">
+            <button class="folder-button" id="account-sign-in" type="button">Sign in</button>
+            <button class="folder-button" id="account-sign-up" type="button">Create account</button>
+          </div>
+          <button class="account-link" id="account-password-reset" type="button">Forgot password?</button>
+        </div>
+        <div id="account-signed-controls" hidden>
+          <span id="account-user-email" class="account-user-email"></span>
+          <div class="vpn-actions">
+            <button class="folder-button" id="account-sync" type="button">Sync now</button>
+            <button class="folder-button" id="account-sign-out" type="button">Sign out</button>
+          </div>
+        </div>
+        <span id="account-status" class="vpn-status" aria-live="polite"></span>
+      </section>
       <section class="vpn-panel" id="vpn-panel" aria-labelledby="vpn-title">
         <strong id="vpn-title">Proton VPN</strong>
         <label class="setting-row vpn-country-row" id="vpn-country-row"><span id="vpn-region-label">Server region</span>
@@ -236,6 +262,40 @@
       'zh-TW': { region:'國家或地區', fastest:'最快的可用伺服器', connect:'連線 VPN', disconnect:'中斷 VPN', open:'開啟 Proton VPN', help:'設定指南', checking:'正在檢查 Proton VPN…', connected:'VPN 已為整部裝置連線。', disconnected:'VPN 已中斷。', connecting:'正在連線…', disconnecting:'正在中斷…', missing:'請安裝並登入 Proton VPN CLI。請先關閉 Proton VPN 桌面應用程式。', error:'連線失敗。請檢查帳戶、地區和 Proton 應用程式狀態。', external:'在 Proton VPN 應用程式中管理連線和地區。' },
       ar: { region:'البلد أو المنطقة', fastest:'الأسرع المتاح', connect:'اتصال بـ VPN', disconnect:'قطع اتصال VPN', open:'فتح Proton VPN', help:'دليل الإعداد', checking:'جارٍ التحقق من Proton VPN…', connected:'VPN متصل لكامل الجهاز.', disconnected:'VPN غير متصل.', connecting:'جارٍ الاتصال…', disconnecting:'جارٍ قطع الاتصال…', missing:'ثبّت Proton VPN CLI وسجّل الدخول. أغلق تطبيق Proton VPN أولاً.', error:'تعذّر الاتصال. تحقق من الحساب والمنطقة وتطبيق Proton.', external:'أدر الاتصال والمنطقة في تطبيق Proton VPN.' }
     };
+
+    const accountLabels = {
+      en:['Nagi account','Email','Password','Sign in','Create account','Forgot password?','Sync now','Sign out'],
+      fr:['Compte Nagi','E-mail','Mot de passe','Se connecter','Créer un compte','Mot de passe oublié ?','Synchroniser','Se déconnecter'],
+      es:['Cuenta Nagi','Correo','Contraseña','Iniciar sesión','Crear cuenta','¿Olvidaste la contraseña?','Sincronizar','Cerrar sesión'],
+      de:['Nagi-Konto','E-Mail','Passwort','Anmelden','Konto erstellen','Passwort vergessen?','Jetzt synchronisieren','Abmelden'],
+      it:['Account Nagi','Email','Password','Accedi','Crea account','Password dimenticata?','Sincronizza ora','Esci'],
+      'pt-BR':['Conta Nagi','E-mail','Senha','Entrar','Criar conta','Esqueceu a senha?','Sincronizar agora','Sair'],
+      nl:['Nagi-account','E-mail','Wachtwoord','Inloggen','Account maken','Wachtwoord vergeten?','Nu synchroniseren','Uitloggen'],
+      pl:['Konto Nagi','E-mail','Hasło','Zaloguj się','Utwórz konto','Nie pamiętasz hasła?','Synchronizuj teraz','Wyloguj'],
+      tr:['Nagi hesabı','E-posta','Şifre','Giriş yap','Hesap oluştur','Şifreni mi unuttun?','Şimdi eşitle','Çıkış yap'],
+      ru:['Аккаунт Nagi','Эл. почта','Пароль','Войти','Создать аккаунт','Забыли пароль?','Синхронизировать','Выйти'],
+      ja:['Nagi アカウント','メールアドレス','パスワード','ログイン','アカウントを作成','パスワードを忘れた場合','今すぐ同期','ログアウト'],
+      'zh-CN':['Nagi 账户','电子邮件','密码','登录','创建账户','忘记密码？','立即同步','退出登录'],
+      'zh-TW':['Nagi 帳戶','電子郵件','密碼','登入','建立帳戶','忘記密碼？','立即同步','登出'],
+      ar:['حساب Nagi','البريد الإلكتروني','كلمة المرور','تسجيل الدخول','إنشاء حساب','هل نسيت كلمة المرور؟','مزامنة الآن','تسجيل الخروج']
+    };
+
+    function renderAccount(settings) {
+      const labels = accountLabels[language] || accountLabels.en;
+      ['account-title','account-email-label','account-password-label','account-sign-in','account-sign-up','account-password-reset','account-sync','account-sign-out'].forEach((id, index) => {
+        document.getElementById(id).textContent = labels[index];
+      });
+      const signedIn = settings.account_signed_in === true;
+      const busy = settings.account_busy === true;
+      document.getElementById('account-auth-controls').hidden = signedIn;
+      document.getElementById('account-signed-controls').hidden = !signedIn;
+      document.getElementById('account-user-email').textContent = settings.account_email || '';
+      document.getElementById('account-status').textContent = settings.account_message || '';
+      for (const id of ['account-email','account-password','account-sign-in','account-sign-up','account-password-reset','account-sync','account-sign-out']) {
+        document.getElementById(id).disabled = busy || settings.account_configured === false;
+      }
+      document.getElementById('account-panel').hidden = settings.account_configured === false;
+    }
 
     function renderVpn(settings) {
       const copy = vpnStrings[language] || vpnStrings.en;
@@ -381,6 +441,7 @@
       document.getElementById('ad-blocking').checked = settings.ad_blocking === true;
       document.getElementById('restore-last-page').checked = settings.restore_last_page !== false;
       renderVpn(settings);
+      renderAccount(settings);
       checkForUpdates(settings.update_repository || '', settings.version || '', settings.update_asset || 'Nagi-Installer.exe');
       const progress = document.getElementById('loading-track');
       if (loading) { progress.classList.remove('done'); progress.classList.add('loading'); }
@@ -450,6 +511,19 @@
       else send(vpnConnected ? 'vpn-disconnect' : 'vpn-connect', { country: document.getElementById('vpn-country').value });
     });
     document.getElementById('vpn-help').addEventListener('click', () => send('open-proton-help'));
+    document.getElementById('account-sign-in').addEventListener('click', () => {
+      const password = document.getElementById('account-password');
+      send('account-sign-in', { email: document.getElementById('account-email').value, password: password.value });
+      password.value = '';
+    });
+    document.getElementById('account-sign-up').addEventListener('click', () => {
+      const password = document.getElementById('account-password');
+      send('account-sign-up', { email: document.getElementById('account-email').value, password: password.value });
+      password.value = '';
+    });
+    document.getElementById('account-password-reset').addEventListener('click', () => send('account-password-reset', { email: document.getElementById('account-email').value }));
+    document.getElementById('account-sync').addEventListener('click', () => send('account-sync'));
+    document.getElementById('account-sign-out').addEventListener('click', () => send('account-sign-out'));
     document.getElementById('clear-history').addEventListener('click', () => send('clear-history'));
     updateButton.addEventListener('click', () => {
       if (updateButton.dataset.url) send('open-update', { url: updateButton.dataset.url });
