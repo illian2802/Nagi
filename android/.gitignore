@@ -1,0 +1,8 @@
+.tooling/
+.android/
+sdk/
+gradle-home/
+local.properties
+.gradle/
+app/build/
+output/

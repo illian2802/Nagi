@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nagi</title>
+  <style>
+    /* NAGI_STYLES */
+  </style>
+</head>
+<body>
+  <div class="toolbar-surface">
+  <div class="loading-track" id="loading-track" role="progressbar" aria-label="Chargement de la page"><div class="loading-line"></div></div>
+  <div class="tab-row">
+    <div class="brand" aria-label="Nagi"><span class="brand-mark"><svg viewBox="10 9 34 30" aria-hidden="true"><path fill="#f5f7fa" d="M10 20V9H17L32 26V9H44L39 14V39H32L17 22V20ZM10 39V23H17V39Z"/><path fill="#49a996" d="M39 9L44 9L39 14Z"/></svg></span><span class="brand-name">Nagi</span></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Onglets"></div>
+    <button class="new-tab" id="new-tab-button" type="button" title="Nouvel onglet" aria-label="Nouvel onglet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="new-tab-label" data-i18n="newTab">Nouvel onglet</span></button>
+  </div>
+  <div class="nav-row">
+    <button class="icon-button" data-action="back" data-i18n-aria="back" data-i18n-title="back" aria-label="Précédent" title="Précédent">
+      <svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/><path d="M8 12h11"/></svg>
+    </button>
+    <button class="icon-button" data-action="forward" data-i18n-aria="forward" data-i18n-title="forward" aria-label="Suivant" title="Suivant">
+      <svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/><path d="M16 12H5"/></svg>
+    </button>
+    <button class="icon-button" id="reload-button" data-action="reload" data-i18n-aria="reload" data-i18n-title="reload" aria-label="Actualiser" title="Actualiser">
+      <svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 1 1-2-5l3 5"/></svg>
+    </button>
+    <button class="icon-button" data-action="home" data-i18n-aria="home" data-i18n-title="home" aria-label="Accueil" title="Accueil">
+      <svg viewBox="0 0 24 24"><path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9M9.5 20v-7h5v7"/></svg>
+    </button>
+    <form class="address-wrap" id="address-form">
+      <span class="address-symbol" aria-hidden="true">
+        <svg class="address-search-icon" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.5 4.5"/></svg>
+        <svg class="address-site-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5C9.6 18.1 8.4 15.3 8.4 12s1.2-6.1 3.6-8.5Z"/></svg>
+        <svg class="address-secure-icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg>
+      </span>
+      <input id="address" autocomplete="off" spellcheck="false" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchPlaceholder" placeholder="Rechercher ou saisir une adresse" aria-label="Adresse ou recherche">
+      <select class="address-engine" id="address-search-engine" aria-label="Search engine" data-i18n-aria="searchEngine" title="Search engine">
+        <option value="google">Google</option>
+        <option value="duckduckgo">DuckDuckGo</option>
+        <option value="bing">Bing</option>
+      </select>
+      <kbd class="address-hint"><span>Ctrl</span><span>L</span></kbd>
+    </form>
+    <button class="icon-button star-button" id="bookmark-button" data-action="bookmark" aria-label="Ajouter aux favoris" title="Ajouter aux favoris">
+      <svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>
+    </button>
+    <button class="icon-button tool-button" id="history-button" data-i18n-aria="history" data-i18n-title="history" aria-label="Historique" title="Historique (Ctrl H)">
+      <svg viewBox="0 0 24 24"><path d="M3.5 11a8.5 8.5 0 1 1 2.2 6.8"/><path d="M3.5 5.5V11h5.5"/><path d="M12 7v5l3.2 2"/></svg>
+    </button>
+    <button class="icon-button tool-button" id="downloads-button" data-i18n-aria="downloads" data-i18n-title="downloads" aria-label="Téléchargements" title="Téléchargements (Ctrl J)">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/></svg>
+    </button>
+    <button class="icon-button shield-button" id="shield-button" data-i18n-aria="protection" data-i18n-title="protection" aria-label="Protection et favoris" title="Protection et favoris" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M12 3 19 6v5.2c0 4.5-2.8 7.8-7 9.8-4.2-2-7-5.3-7-9.8V6z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span class="shield-label" data-i18n="protection">Protection</span>
+    </button>
+    <button class="toolbar-shortcut" id="account-toolbar-button" type="button" title="Nagi account" aria-label="Nagi account" aria-controls="popover">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Account</span>
+    </button>
+    <button class="toolbar-shortcut" id="vpn-toolbar-button" type="button" title="Proton VPN" aria-label="Proton VPN" aria-controls="popover">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5.2c0 4.5-2.8 7.8-7 9.8-4.2-2-7-5.3-7-9.8V6z"/><path d="M8 12h8M12 8v8"/></svg><span>VPN</span>
+    </button>
+  </div>
+  </div>
+  <div class="popover" id="popover" hidden>
+    <div class="popover-head"><span class="popover-title" id="popover-title">Favoris</span><span class="popover-meta" id="panel-count"></span></div>
+    <nav class="panel-tabs" aria-label="Outils du navigateur">
+      <button class="panel-tab active" data-panel="bookmarks" data-i18n="favorites" type="button" aria-pressed="true">Favoris</button>
+      <button class="panel-tab" data-panel="history" data-i18n="history" type="button" aria-pressed="false">Historique</button>
+      <button class="panel-tab" data-panel="downloads" data-i18n="downloads" type="button" aria-pressed="false">Téléchargements</button>
+      <button class="panel-tab" data-panel="settings" data-i18n="settings" type="button" aria-pressed="false">Réglages</button>
+    </nav>
+    <div class="popover-note" id="protection-note">
+      <svg viewBox="0 0 24 24"><path d="M12 3 19 6v5.2c0 4.5-2.8 7.8-7 9.8-4.2-2-7-5.3-7-9.8V6z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span data-i18n="protectionNote">Le filtrage Nagi bloque des domaines publicitaires et de suivi connus. Certaines annonces intégrées aux sites peuvent rester visibles.</span>
+    </div>
+    <div class="bookmark-list" id="bookmark-list"></div>
+    <button class="folder-button" id="downloads-folder" data-i18n="openFolder" hidden>Ouvrir le dossier des téléchargements</button>
+    <div class="settings-panel" id="settings-panel" hidden>
+      <label class="setting-row"><span data-i18n="appearance">Apparence</span>
+        <select id="theme-select"><option value="light" data-i18n="light">Clair</option><option value="dark" data-i18n="dark">Sombre</option></select>
+      </label>
+      <label class="setting-row"><span data-i18n="searchEngine">Moteur de recherche</span>
+        <select id="search-engine"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option><option value="bing">Bing</option></select>
+      </label>
+      <label class="setting-check" id="ad-blocking-row"><input id="ad-blocking" type="checkbox"> <span data-i18n="blockAds">Bloquer les domaines publicitaires connus</span></label>
+      <label class="setting-check"><input id="restore-last-page" type="checkbox"> <span data-i18n="resume">Reprendre la dernière page au démarrage</span></label>
+      <label class="setting-row"><span data-i18n="language">Langue de l’interface</span>
+        <select id="language-select"></select>
+      </label>
+      <section class="vpn-panel account-panel" id="account-panel" aria-labelledby="account-title">
+        <strong id="account-title">Nagi account</strong>
+        <div id="account-auth-controls">
+          <label class="account-field"><span id="account-email-label">Email</span><input id="account-email" type="email" autocomplete="email" maxlength="254"></label>
+          <label class="account-field"><span id="account-password-label">Password</span><input id="account-password" type="password" autocomplete="current-password" maxlength="256"></label>
+          <div class="vpn-actions">
+            <button class="folder-button" id="account-sign-in" type="button">Sign in</button>
+            <button class="folder-button" id="account-sign-up" type="button">Create account</button>
+          </div>
+          <button class="account-link" id="account-password-reset" type="button">Forgot password?</button>
+        </div>
+        <div id="account-signed-controls" hidden>
+          <span id="account-user-email" class="account-user-email"></span>
+          <div class="vpn-actions">
+            <button class="folder-button" id="account-sync" type="button">Sync now</button>
+            <button class="folder-button" id="account-sign-out" type="button">Sign out</button>
+          </div>
+        </div>
+        <span id="account-status" class="vpn-status" aria-live="polite"></span>
+      </section>
+      <section class="vpn-panel" id="vpn-panel" aria-labelledby="vpn-title">
+        <strong id="vpn-title">Proton VPN</strong>
+        <label class="setting-row vpn-country-row" id="vpn-country-row"><span id="vpn-region-label">Server region</span>
+          <select id="vpn-country">
+            <option value="fastest">Fastest available</option>
+            <option value="AU">Australia</option><option value="AT">Austria</option><option value="BE">Belgium</option><option value="BR">Brazil</option><option value="BG">Bulgaria</option><option value="CA">Canada</option><option value="CZ">Czechia</option><option value="DK">Denmark</option><option value="FI">Finland</option><option value="FR">France</option><option value="DE">Germany</option><option value="GR">Greece</option><option value="HK">Hong Kong</option><option value="HU">Hungary</option><option value="IS">Iceland</option><option value="IE">Ireland</option><option value="IL">Israel</option><option value="IT">Italy</option><option value="JP">Japan</option><option value="LV">Latvia</option><option value="LT">Lithuania</option><option value="LU">Luxembourg</option><option value="MY">Malaysia</option><option value="MX">Mexico</option><option value="NL">Netherlands</option><option value="NZ">New Zealand</option><option value="NO">Norway</option><option value="PL">Poland</option><option value="PT">Portugal</option><option value="RO">Romania</option><option value="RS">Serbia</option><option value="SG">Singapore</option><option value="SK">Slovakia</option><option value="SI">Slovenia</option><option value="ZA">South Africa</option><option value="KR">South Korea</option><option value="ES">Spain</option><option value="SE">Sweden</option><option value="CH">Switzerland</option><option value="TW">Taiwan</option><option value="TR">Türkiye</option><option value="UA">Ukraine</option><option value="GB">United Kingdom</option><option value="US">United States</option>
+          </select>
+        </label>
+        <div class="vpn-actions"><button class="folder-button" id="vpn-toggle" type="button">Connect</button><button class="folder-button vpn-help" id="vpn-help" type="button">Setup guide</button></div>
+        <span class="vpn-status" id="vpn-status" aria-live="polite">Checking Proton VPN…</span>
+      </section>
+      <div class="setting-row update-row">
+        <span data-i18n="updates">Updates</span>
+        <button class="folder-button" id="check-updates" type="button" data-i18n="checkUpdates">Check for updates</button>
+        <span id="update-status" class="update-status" aria-live="polite"></span>
+      </div>
+      <button class="folder-button" id="clear-history" data-i18n="clearHistory">Effacer l’historique</button>
+    </div>
+  </div>
+  <script>
+    const send = (action, fields = {}) => window.ipc.postMessage(JSON.stringify({ action, ...fields }));
+    const address = document.getElementById('address');
+    const addressForm = document.getElementById('address-form');
+    const addressSearchEngine = document.getElementById('address-search-engine');
+    const tabs = document.getElementById('tabs');
+    const newTabButton = document.getElementById('new-tab-button');
+    const popover = document.getElementById('popover');
+    const shield = document.getElementById('shield-button');
+    const star = document.getElementById('bookmark-button');
+    const updateButton = document.getElementById('check-updates');
+    const updateStatus = document.getElementById('update-status');
+    let panels = { bookmarks: [], history: [], downloads: [] };
+    let language = 'en';
+    const t = key => window.NagiI18n.t(key, language);
+    function updateAddressAppearance(value) {
+      const url = /^https?:\/\//i.test(value.trim());
+      const secure = /^https:\/\//i.test(value.trim());
+      addressForm.classList.toggle('is-website', url);
+      addressForm.classList.toggle('is-secure', secure);
+      addressForm.classList.toggle('has-value', value.length > 0);
+    }
+    const languageSelect = document.getElementById('language-select');
+    for (const [code, name] of Object.entries(window.NagiI18n.names)) {
+      const option = document.createElement('option'); option.value = code; option.textContent = name; languageSelect.append(option);
+    }
+    let currentPanel = 'bookmarks';
+    let activeBookmarked = false;
+    let checkedUpdateKey = '';
+    let notifiedUpdateKey = '';
+    let updateRepository = '';
+    let updateCurrentVersion = '';
+    let updateAssetName = 'Nagi-Installer.exe';
+    let adBlockingAvailable = true;
+    let vpnPlatform = 'external';
+    let vpnConnected = false;
+
+    const vpnStrings = {
+      en: { region:'Server region', fastest:'Fastest available', connect:'Connect VPN', disconnect:'Disconnect VPN', open:'Open Proton VPN', help:'Setup guide', checking:'Checking Proton VPN…', connected:'VPN connected for this whole device.', disconnected:'VPN disconnected.', connecting:'Connecting…', disconnecting:'Disconnecting…', missing:'Install and sign in to Proton VPN CLI. Close the Proton VPN desktop app first.', error:'Could not connect. Check Proton VPN sign-in, region, or whether its desktop app is open.', external:'Manage connection and region in the Proton VPN app.' },
+      fr: { region:'Pays ou région', fastest:'Le plus rapide', connect:'Connecter le VPN', disconnect:'Déconnecter le VPN', open:'Ouvrir Proton VPN', help:'Guide de configuration', checking:'Vérification de Proton VPN…', connected:'VPN connecté pour tout cet appareil.', disconnected:'VPN déconnecté.', connecting:'Connexion…', disconnecting:'Déconnexion…', missing:'Installe et connecte le CLI Proton VPN. Ferme d’abord son application graphique.', error:'Connexion impossible. Vérifie ton compte, la région et que l’application Proton est fermée.', external:'Gère la connexion et la région dans l’application Proton VPN.' },
+      es: { region:'País o región', fastest:'Más rápido disponible', connect:'Conectar VPN', disconnect:'Desconectar VPN', open:'Abrir Proton VPN', help:'Guía de instalación', checking:'Comprobando Proton VPN…', connected:'VPN conectada para todo el dispositivo.', disconnected:'VPN desconectada.', connecting:'Conectando…', disconnecting:'Desconectando…', missing:'Instala e inicia sesión en Proton VPN CLI. Cierra primero la aplicación gráfica.', error:'No se pudo conectar. Comprueba la cuenta, la región y que la aplicación esté cerrada.', external:'Administra la conexión y la región en la aplicación Proton VPN.' },
+      de: { region:'Land oder Region', fastest:'Schnellster verfügbarer', connect:'VPN verbinden', disconnect:'VPN trennen', open:'Proton VPN öffnen', help:'Einrichtungsanleitung', checking:'Proton VPN wird geprüft…', connected:'VPN ist für das gesamte Gerät verbunden.', disconnected:'VPN getrennt.', connecting:'Verbindung wird hergestellt…', disconnecting:'Verbindung wird getrennt…', missing:'Proton VPN CLI installieren und anmelden. Zuerst die Proton VPN Desktop-App schließen.', error:'Verbindung fehlgeschlagen. Konto, Region und Proton-App prüfen.', external:'Verbindung und Region in der Proton VPN App verwalten.' },
+      it: { region:'Paese o area', fastest:'Più veloce disponibile', connect:'Connetti VPN', disconnect:'Disconnetti VPN', open:'Apri Proton VPN', help:'Guida alla configurazione', checking:'Controllo di Proton VPN…', connected:'VPN connessa per tutto il dispositivo.', disconnected:'VPN disconnessa.', connecting:'Connessione…', disconnecting:'Disconnessione…', missing:'Installa e accedi a Proton VPN CLI. Chiudi prima l’app desktop Proton VPN.', error:'Connessione non riuscita. Controlla account, area e app Proton.', external:'Gestisci connessione e area nell’app Proton VPN.' },
+      'pt-BR': { region:'País ou região', fastest:'Mais rápido disponível', connect:'Conectar VPN', disconnect:'Desconectar VPN', open:'Abrir Proton VPN', help:'Guia de configuração', checking:'Verificando Proton VPN…', connected:'VPN conectada para todo o dispositivo.', disconnected:'VPN desconectada.', connecting:'Conectando…', disconnecting:'Desconectando…', missing:'Instale e entre no Proton VPN CLI. Feche primeiro o aplicativo Proton VPN.', error:'Não foi possível conectar. Confira a conta, a região e o app Proton.', external:'Gerencie a conexão e a região no aplicativo Proton VPN.' },
+      nl: { region:'Land of regio', fastest:'Snelste beschikbaar', connect:'VPN verbinden', disconnect:'VPN verbreken', open:'Proton VPN openen', help:'Installatiehandleiding', checking:'Proton VPN controleren…', connected:'VPN verbonden voor dit hele apparaat.', disconnected:'VPN verbroken.', connecting:'Verbinden…', disconnecting:'Verbinding verbreken…', missing:'Installeer en meld je aan bij Proton VPN CLI. Sluit eerst de Proton VPN desktop-app.', error:'Verbinden is mislukt. Controleer account, regio en Proton-app.', external:'Beheer verbinding en regio in de Proton VPN-app.' },
+      pl: { region:'Kraj lub region', fastest:'Najszybszy dostępny', connect:'Połącz VPN', disconnect:'Rozłącz VPN', open:'Otwórz Proton VPN', help:'Instrukcja konfiguracji', checking:'Sprawdzanie Proton VPN…', connected:'VPN połączony dla całego urządzenia.', disconnected:'VPN rozłączony.', connecting:'Łączenie…', disconnecting:'Rozłączanie…', missing:'Zainstaluj Proton VPN CLI i zaloguj się. Najpierw zamknij aplikację Proton VPN.', error:'Nie udało się połączyć. Sprawdź konto, region i aplikację Proton.', external:'Zarządzaj połączeniem i regionem w aplikacji Proton VPN.' },
+      tr: { region:'Ülke veya bölge', fastest:'En hızlı kullanılabilir', connect:'VPN’e bağlan', disconnect:'VPN bağlantısını kes', open:'Proton VPN’i aç', help:'Kurulum kılavuzu', checking:'Proton VPN denetleniyor…', connected:'VPN tüm cihaz için bağlı.', disconnected:'VPN bağlantısı kesildi.', connecting:'Bağlanıyor…', disconnecting:'Bağlantı kesiliyor…', missing:'Proton VPN CLI’yi yükleyip oturum aç. Önce Proton VPN masaüstü uygulamasını kapat.', error:'Bağlantı kurulamadı. Hesabı, bölgeyi ve Proton uygulamasını denetle.', external:'Bağlantıyı ve bölgeyi Proton VPN uygulamasında yönet.' },
+      ru: { region:'Страна или регион', fastest:'Самый быстрый доступный', connect:'Подключить VPN', disconnect:'Отключить VPN', open:'Открыть Proton VPN', help:'Инструкция по настройке', checking:'Проверка Proton VPN…', connected:'VPN подключён для всего устройства.', disconnected:'VPN отключён.', connecting:'Подключение…', disconnecting:'Отключение…', missing:'Установите Proton VPN CLI и войдите. Сначала закройте приложение Proton VPN.', error:'Не удалось подключиться. Проверьте аккаунт, регион и приложение Proton.', external:'Управляйте подключением и регионом в приложении Proton VPN.' },
+      ja: { region:'国または地域', fastest:'最速のサーバー', connect:'VPN に接続', disconnect:'VPN を切断', open:'Proton VPN を開く', help:'設定ガイド', checking:'Proton VPN を確認中…', connected:'デバイス全体で VPN に接続しています。', disconnected:'VPN は切断されています。', connecting:'接続中…', disconnecting:'切断中…', missing:'Proton VPN CLI をインストールしてログインしてください。先に Proton VPN アプリを終了してください。', error:'接続できません。アカウント、地域、Proton アプリを確認してください。', external:'接続と地域は Proton VPN アプリで管理します。' },
+      'zh-CN': { region:'国家或地区', fastest:'最快的可用服务器', connect:'连接 VPN', disconnect:'断开 VPN', open:'打开 Proton VPN', help:'设置指南', checking:'正在检查 Proton VPN…', connected:'VPN 已为整个设备连接。', disconnected:'VPN 已断开。', connecting:'正在连接…', disconnecting:'正在断开…', missing:'请安装并登录 Proton VPN CLI。请先关闭 Proton VPN 桌面应用。', error:'连接失败。请检查账户、地区及 Proton 应用状态。', external:'在 Proton VPN 应用中管理连接和地区。' },
+      'zh-TW': { region:'國家或地區', fastest:'最快的可用伺服器', connect:'連線 VPN', disconnect:'中斷 VPN', open:'開啟 Proton VPN', help:'設定指南', checking:'正在檢查 Proton VPN…', connected:'VPN 已為整部裝置連線。', disconnected:'VPN 已中斷。', connecting:'正在連線…', disconnecting:'正在中斷…', missing:'請安裝並登入 Proton VPN CLI。請先關閉 Proton VPN 桌面應用程式。', error:'連線失敗。請檢查帳戶、地區和 Proton 應用程式狀態。', external:'在 Proton VPN 應用程式中管理連線和地區。' },
+      ar: { region:'البلد أو المنطقة', fastest:'الأسرع المتاح', connect:'اتصال بـ VPN', disconnect:'قطع اتصال VPN', open:'فتح Proton VPN', help:'دليل الإعداد', checking:'جارٍ التحقق من Proton VPN…', connected:'VPN متصل لكامل الجهاز.', disconnected:'VPN غير متصل.', connecting:'جارٍ الاتصال…', disconnecting:'جارٍ قطع الاتصال…', missing:'ثبّت Proton VPN CLI وسجّل الدخول. أغلق تطبيق Proton VPN أولاً.', error:'تعذّر الاتصال. تحقق من الحساب والمنطقة وتطبيق Proton.', external:'أدر الاتصال والمنطقة في تطبيق Proton VPN.' }
+    };
+
+    const accountLabels = {
+      en:['Nagi account','Email','Password','Sign in','Create account','Forgot password?','Sync now','Sign out'],
+      fr:['Compte Nagi','E-mail','Mot de passe','Se connecter','Créer un compte','Mot de passe oublié ?','Synchroniser','Se déconnecter'],
+      es:['Cuenta Nagi','Correo','Contraseña','Iniciar sesión','Crear cuenta','¿Olvidaste la contraseña?','Sincronizar','Cerrar sesión'],
+      de:['Nagi-Konto','E-Mail','Passwort','Anmelden','Konto erstellen','Passwort vergessen?','Jetzt synchronisieren','Abmelden'],
+      it:['Account Nagi','Email','Password','Accedi','Crea account','Password dimenticata?','Sincronizza ora','Esci'],
+      'pt-BR':['Conta Nagi','E-mail','Senha','Entrar','Criar conta','Esqueceu a senha?','Sincronizar agora','Sair'],
+      nl:['Nagi-account','E-mail','Wachtwoord','Inloggen','Account maken','Wachtwoord vergeten?','Nu synchroniseren','Uitloggen'],
+      pl:['Konto Nagi','E-mail','Hasło','Zaloguj się','Utwórz konto','Nie pamiętasz hasła?','Synchronizuj teraz','Wyloguj'],
+      tr:['Nagi hesabı','E-posta','Şifre','Giriş yap','Hesap oluştur','Şifreni mi unuttun?','Şimdi eşitle','Çıkış yap'],
+      ru:['Аккаунт Nagi','Эл. почта','Пароль','Войти','Создать аккаунт','Забыли пароль?','Синхронизировать','Выйти'],
+      ja:['Nagi アカウント','メールアドレス','パスワード','ログイン','アカウントを作成','パスワードを忘れた場合','今すぐ同期','ログアウト'],
+      'zh-CN':['Nagi 账户','电子邮件','密码','登录','创建账户','忘记密码？','立即同步','退出登录'],
+      'zh-TW':['Nagi 帳戶','電子郵件','密碼','登入','建立帳戶','忘記密碼？','立即同步','登出'],
+      ar:['حساب Nagi','البريد الإلكتروني','كلمة المرور','تسجيل الدخول','إنشاء حساب','هل نسيت كلمة المرور؟','مزامنة الآن','تسجيل الخروج']
+    };
+
+    function renderAccount(settings) {
+      const labels = accountLabels[language] || accountLabels.en;
+      ['account-title','account-email-label','account-password-label','account-sign-in','account-sign-up','account-password-reset','account-sync','account-sign-out'].forEach((id, index) => {
+        document.getElementById(id).textContent = labels[index];
+      });
+      const signedIn = settings.account_signed_in === true;
+      const busy = settings.account_busy === true;
+      document.getElementById('account-auth-controls').hidden = signedIn;
+      document.getElementById('account-signed-controls').hidden = !signedIn;
+      document.getElementById('account-user-email').textContent = settings.account_email || '';
+      document.getElementById('account-status').textContent = settings.account_message || '';
+      for (const id of ['account-email','account-password','account-sign-in','account-sign-up','account-password-reset','account-sync','account-sign-out']) {
+        document.getElementById(id).disabled = busy || settings.account_configured === false;
+      }
+      document.getElementById('account-panel').hidden = settings.account_configured === false;
+    }
+
+    function renderVpn(settings) {
+      const copy = vpnStrings[language] || vpnStrings.en;
+      vpnPlatform = settings.vpn_platform || 'external';
+      vpnConnected = settings.vpn_connected === true;
+      const linuxControl = vpnPlatform === 'linux';
+      document.getElementById('vpn-region-label').textContent = copy.region;
+      document.querySelector('#vpn-country option[value="fastest"]').textContent = copy.fastest;
+      document.getElementById('vpn-country-row').hidden = !linuxControl;
+      document.getElementById('vpn-help').hidden = !linuxControl;
+      document.getElementById('vpn-toggle').textContent = linuxControl ? (vpnConnected ? copy.disconnect : copy.connect) : copy.open;
+      document.getElementById('vpn-toggle').disabled = linuxControl && settings.vpn_busy === true;
+      document.getElementById('vpn-country').value = settings.vpn_country || 'fastest';
+      document.getElementById('vpn-status').textContent = copy[settings.vpn_status] || copy.error;
+    }
+
+    function parseStableVersion(value) {
+      const match = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(value || '');
+      if (!match) return null;
+      const parts = match.slice(1).map(Number);
+      return parts.every(Number.isSafeInteger) ? parts : null;
+    }
+
+    function isNewerVersion(latest, current) {
+      const latestParts = parseStableVersion(latest);
+      const currentParts = parseStableVersion(current);
+      if (!latestParts || !currentParts) return false;
+      for (let index = 0; index < 3; index++) {
+        if (latestParts[index] !== currentParts[index]) return latestParts[index] > currentParts[index];
+      }
+      return false;
+    }
+
+    function checkForUpdates(repository, currentVersion, assetName, force = false) {
+      const key = `${repository}|${currentVersion}|${assetName}`;
+      updateRepository = repository;
+      updateCurrentVersion = currentVersion;
+      updateAssetName = assetName;
+      if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
+        updateButton.removeAttribute('data-url');
+        updateButton.disabled = true;
+        updateStatus.textContent = `${t('currentVersion')}: ${currentVersion || '—'}`;
+        return;
+      }
+      if (force) checkedUpdateKey = '';
+      if (checkedUpdateKey === key) return;
+      checkedUpdateKey = key;
+      updateButton.removeAttribute('data-url');
+      updateButton.disabled = true;
+      updateStatus.textContent = t('checkingUpdates');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      fetch(`https://api.github.com/repos/${repository}/releases/latest`, {
+        headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+        cache: 'default', signal: controller.signal
+      }).then(response => {
+        if (!response.ok) throw new Error('Release unavailable');
+        return response.json();
+      }).then(release => {
+        const asset = release.assets?.find(item => item.name === assetName);
+        const latestVersion = parseStableVersion(release.tag_name || '');
+        const assetUrl = (() => {
+          try { return new URL(asset?.browser_download_url || ''); } catch { return null; }
+        })();
+        const expectedPath = `/${repository}/releases/download/${release.tag_name}/${assetName}`;
+        const safeAsset = assetUrl?.protocol === 'https:' && assetUrl.hostname === 'github.com' && !assetUrl.port
+          && assetUrl.username === '' && assetUrl.password === '' && !assetUrl.search && !assetUrl.hash
+          && assetUrl.pathname === expectedPath;
+        if (release.draft === true || release.prerelease === true || !latestVersion || !safeAsset) {
+          throw new Error('Invalid or incomplete GitHub release');
+        }
+        if (isNewerVersion(release.tag_name, currentVersion)) {
+          updateButton.dataset.url = assetUrl.href;
+          updateButton.textContent = `${t('downloadUpdate')} ${release.tag_name}`;
+          updateStatus.textContent = t('updateReady');
+          updateButton.disabled = false;
+          const notificationKey = `${key}|${release.tag_name}`;
+          if (notifiedUpdateKey !== notificationKey) {
+            notifiedUpdateKey = notificationKey;
+            currentPanel = 'settings';
+            setPopoverOpen(true);
+            renderPanel();
+          }
+        } else {
+          updateButton.textContent = t('checkUpdates');
+          updateStatus.textContent = t('upToDate');
+          updateButton.disabled = false;
+        }
+      }).catch(() => {
+        updateButton.textContent = t('checkUpdates');
+        updateStatus.textContent = t('updatesUnavailable');
+        updateButton.removeAttribute('data-url');
+        updateButton.disabled = false;
+        checkedUpdateKey = '';
+      }).finally(() => {
+        clearTimeout(timeout);
+      });
+    }
+
+    function setPopoverOpen(open) {
+      const wasOpen = !popover.hidden;
+      popover.hidden = !open;
+      shield.setAttribute('aria-expanded', String(open));
+      if (wasOpen !== open) send('popover-state', { open });
+    }
+
+    function openSettingsSection(sectionId) {
+      currentPanel = 'settings';
+      renderPanel();
+      setPopoverOpen(true);
+      requestAnimationFrame(() => {
+        const section = document.getElementById(sectionId);
+        section?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        if (sectionId === 'account-panel') document.getElementById('account-email')?.focus({ preventScroll: true });
+      });
+    }
+
+    window.nagiSetState = ({ tabs: items, address: currentAddress, bookmarks = [], history = [], downloads = [], bookmarked = false, settings = {}, loading = false, can_go_back = false, can_go_forward = false }) => {
+      language = window.NagiI18n.normalize(settings.language || 'en');
+      window.NagiI18n.apply(document, language);
+      languageSelect.value = language;
+      tabs.replaceChildren();
+      for (const item of items) {
+        const tabItem = document.createElement('div');
+        tabItem.className = `tab-item${item.active ? ' active' : ''}`;
+        const tab = document.createElement('button');
+        tab.className = 'tab';
+        tab.type = 'button';
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', String(item.active));
+        const tabLabel = item.label === 'Nouvel onglet' ? t('newTab') : item.label;
+        tab.title = tabLabel;
+        tab.setAttribute('aria-label', tabLabel);
+        tab.addEventListener('click', () => send('activate-tab', { tab_id: item.id }));
+        const dot = document.createElement('span'); dot.className = 'tab-dot'; dot.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span'); label.className = 'tab-label'; label.textContent = tabLabel;
+        const close = document.createElement('button'); close.className = 'close-tab'; close.type = 'button'; close.textContent = '×'; close.title = `${t('closeTab')} ${tabLabel}`; close.setAttribute('aria-label', `${t('closeTab')} ${tabLabel}`);
+        close.addEventListener('click', event => { event.stopPropagation(); send('close-tab', { tab_id: item.id }); });
+        tab.append(dot, label); tabItem.append(tab, close); tabs.append(tabItem);
+      }
+      newTabButton.title = t('newTab'); newTabButton.setAttribute('aria-label', t('newTab'));
+      tabs.querySelector('.tab-item.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (document.activeElement !== address) address.value = currentAddress || '';
+      addressSearchEngine.value = settings.search_engine || 'google';
+      updateAddressAppearance(address.value);
+      document.querySelector('[data-action="back"]').disabled = !can_go_back;
+      document.querySelector('[data-action="forward"]').disabled = !can_go_forward;
+      activeBookmarked = bookmarked;
+      star.setAttribute('aria-label', bookmarked ? t('removeFavorite') : t('addFavorite'));
+      star.title = bookmarked ? t('removeFavorite') : t('addFavorite');
+      star.classList.toggle('is-bookmarked', bookmarked);
+      panels = { bookmarks, history, downloads };
+      document.documentElement.dataset.theme = settings.dark_mode ? 'dark' : 'light';
+      document.getElementById('theme-select').value = settings.dark_mode ? 'dark' : 'light';
+      document.getElementById('search-engine').value = settings.search_engine || 'google';
+      const adBlockingRow = document.getElementById('ad-blocking-row');
+      adBlockingAvailable = settings.ad_blocking_available !== false;
+      adBlockingRow.hidden = !adBlockingAvailable;
+      document.getElementById('ad-blocking').checked = settings.ad_blocking === true;
+      document.getElementById('restore-last-page').checked = settings.restore_last_page !== false;
+      renderVpn(settings);
+      renderAccount(settings);
+      checkForUpdates(settings.update_repository || '', settings.version || '', settings.update_asset || 'Nagi-Installer.exe');
+      const progress = document.getElementById('loading-track');
+      if (loading) { progress.classList.remove('done'); progress.classList.add('loading'); }
+      else if (progress.classList.contains('loading')) {
+        progress.classList.remove('loading'); progress.classList.add('done');
+        setTimeout(() => progress.classList.remove('done'), 420);
+      }
+      renderPanel();
+    };
+
+    function renderPanel() {
+      const list = document.getElementById('bookmark-list');
+      const items = panels[currentPanel] || [];
+      const titleKeys = { bookmarks: 'favorites', history: 'history', downloads: 'downloads', settings: 'settings' };
+      document.getElementById('popover-title').textContent = t(titleKeys[currentPanel]);
+      document.getElementById('panel-count').textContent = currentPanel === 'settings' ? '' : `${items.length}`;
+      document.getElementById('protection-note').hidden = currentPanel !== 'bookmarks' || !adBlockingAvailable;
+      document.getElementById('downloads-folder').hidden = currentPanel !== 'downloads';
+      document.getElementById('settings-panel').hidden = currentPanel !== 'settings';
+      list.hidden = currentPanel === 'settings';
+      document.querySelectorAll('.panel-tab').forEach(button => {
+        const selected = button.dataset.panel === currentPanel;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      list.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement('div'); empty.className = 'empty-bookmarks';
+        empty.textContent = currentPanel === 'bookmarks' ? t('emptyFavorites') : currentPanel === 'history' ? t('emptyHistory') : currentPanel === 'downloads' ? t('emptyDownloads') : '';
+        list.append(empty); return;
+      }
+      items.forEach((item, index) => {
+        const button = document.createElement('button'); button.className = 'bookmark-item'; button.type = 'button'; button.title = item.url;
+        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-3.8L6 21z"/></svg>';
+        const name = document.createElement('span'); name.className = 'bookmark-name'; name.textContent = currentPanel === 'downloads' ? item.name : item.title;
+        button.replaceChildren(name);
+        if (currentPanel === 'downloads') {
+          const status = document.createElement('span'); status.className = 'download-status'; status.textContent = item.complete ? (item.success ? t('done') : t('failed')) : t('inProgress'); button.append(status);
+        }
+        button.addEventListener('click', () => {
+          if (currentPanel === 'bookmarks') send('open-bookmark', { index });
+          else if (currentPanel === 'history') send('open-history', { index });
+          else send('open-download', { index });
+          if (currentPanel !== 'downloads' || (item.complete && item.success)) setPopoverOpen(false);
+        });
+        list.append(button);
+      });
+    }
+
+    document.addEventListener('click', event => {
+      const button = event.target.closest('[data-action]');
+      if (button) {
+        send(button.dataset.action);
+        if (button.id === 'reload-button') { button.classList.remove('is-loading'); void button.offsetWidth; button.classList.add('is-loading'); setTimeout(() => button.classList.remove('is-loading'), 650); }
+      }
+      if (!event.target.closest('#popover') && !event.target.closest('#shield-button') && !event.target.closest('#history-button') && !event.target.closest('#downloads-button') && !event.target.closest('#account-toolbar-button') && !event.target.closest('#vpn-toolbar-button')) setPopoverOpen(false);
+    });
+    shield.addEventListener('click', () => setPopoverOpen(popover.hidden));
+    newTabButton.addEventListener('click', () => send('new-tab'));
+    document.getElementById('history-button').addEventListener('click', () => { currentPanel = 'history'; setPopoverOpen(true); renderPanel(); });
+    document.getElementById('downloads-button').addEventListener('click', () => { currentPanel = 'downloads'; setPopoverOpen(true); renderPanel(); });
+    document.getElementById('account-toolbar-button').addEventListener('click', () => openSettingsSection('account-panel'));
+    document.getElementById('vpn-toolbar-button').addEventListener('click', () => openSettingsSection('vpn-panel'));
+    document.querySelectorAll('.panel-tab').forEach(button => button.addEventListener('click', () => { currentPanel = button.dataset.panel; renderPanel(); }));
+    document.getElementById('downloads-folder').addEventListener('click', () => send('open-downloads-folder'));
+    document.getElementById('theme-select').addEventListener('change', event => send('set-preference', { preference: 'theme', value: event.target.value }));
+    document.getElementById('search-engine').addEventListener('change', event => send('set-preference', { preference: 'search_engine', value: event.target.value }));
+    addressSearchEngine.addEventListener('change', event => send('set-preference', { preference: 'search_engine', value: event.target.value }));
+    document.getElementById('ad-blocking').addEventListener('change', event => send('set-preference', { preference: 'ad_blocking', value: event.target.checked ? 'on' : 'off' }));
+    document.getElementById('restore-last-page').addEventListener('change', event => send('set-preference', { preference: 'restore_last_page', value: event.target.checked ? 'on' : 'off' }));
+    languageSelect.addEventListener('change', event => send('set-preference', { preference: 'language', value: event.target.value }));
+    document.getElementById('vpn-country').addEventListener('change', event => send('set-preference', { preference: 'vpn_country', value: event.target.value }));
+    document.getElementById('vpn-toggle').addEventListener('click', () => {
+      if (vpnPlatform !== 'linux') send('open-proton-app');
+      else send(vpnConnected ? 'vpn-disconnect' : 'vpn-connect', { country: document.getElementById('vpn-country').value });
+    });
+    document.getElementById('vpn-help').addEventListener('click', () => send('open-proton-help'));
+    document.getElementById('account-sign-in').addEventListener('click', () => {
+      const password = document.getElementById('account-password');
+      send('account-sign-in', { email: document.getElementById('account-email').value, password: password.value });
+      password.value = '';
+    });
+    document.getElementById('account-sign-up').addEventListener('click', () => {
+      const password = document.getElementById('account-password');
+      send('account-sign-up', { email: document.getElementById('account-email').value, password: password.value });
+      password.value = '';
+    });
+    document.getElementById('account-password-reset').addEventListener('click', () => send('account-password-reset', { email: document.getElementById('account-email').value }));
+    document.getElementById('account-sync').addEventListener('click', () => send('account-sync'));
+    document.getElementById('account-sign-out').addEventListener('click', () => send('account-sign-out'));
+    document.getElementById('clear-history').addEventListener('click', () => send('clear-history'));
+    updateButton.addEventListener('click', () => {
+      if (updateButton.dataset.url) send('open-update', { url: updateButton.dataset.url });
+      else checkForUpdates(updateRepository, updateCurrentVersion, updateAssetName, true);
+    });
+    address.addEventListener('input', () => updateAddressAppearance(address.value));
+    addressForm.addEventListener('submit', event => { event.preventDefault(); send('navigate', { url: address.value }); });
+    document.addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'l') { event.preventDefault(); address.focus(); address.select(); }
+      else if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 't') { event.preventDefault(); send('reopen-tab'); }
+      else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 't') { event.preventDefault(); send('new-tab'); }
+      else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'w') { event.preventDefault(); send('close-tab'); }
+      else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'r') { event.preventDefault(); send('reload'); }
+      else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'd') { event.preventDefault(); send('bookmark'); }
+      else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'h') { event.preventDefault(); currentPanel = 'history'; setPopoverOpen(true); renderPanel(); }
+      else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'j') { event.preventDefault(); currentPanel = 'downloads'; setPopoverOpen(true); renderPanel(); }
+      else if ((event.ctrlKey || event.metaKey) && event.key === ',') { event.preventDefault(); currentPanel = 'settings'; setPopoverOpen(true); renderPanel(); }
+      else if (event.key === 'Escape') setPopoverOpen(false);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.Nagi" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#168d79</item>
+        <item name="android:navigationBarColor">#10191e</item>
+        <item name="android:statusBarColor">#142c3b</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#f5f8f8</item>
+    </style>
+</resources>

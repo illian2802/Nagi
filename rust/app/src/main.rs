@@ -42,6 +42,10 @@ use zeroize::Zeroize;
 
 const TOOLBAR_HEIGHT: f64 = 108.0;
 const TOOLBAR_OVERLAY_HEIGHT: f64 = 560.0;
+
+fn html_with_styles(template: &str, stylesheet: &str) -> String {
+    template.replacen("/* NAGI_STYLES */", stylesheet, 1)
+}
 const NEW_TAB_URL: &str = "nagi://newtab";
 const SEARCH_HOME_URL: &str = "https://www.google.com/";
 #[cfg(any(target_os = "windows", test))]
@@ -257,7 +261,10 @@ impl Browser {
             .with_bounds(toolbar_bounds(&window, false))
             .with_transparent(true)
             .with_initialization_script(include_str!("../assets/i18n.js"))
-            .with_html(include_str!("../assets/toolbar.html"))
+            .with_html(html_with_styles(
+                include_str!("../assets/toolbar.html"),
+                include_str!("../assets/toolbar.css"),
+            ))
             .with_ipc_handler(move |request: Request<String>| {
                 let _ = toolbar_proxy.send_event(AppEvent::ToolbarMessage(request.body().clone()));
             })
@@ -408,7 +415,10 @@ impl Browser {
                 let _ = finished_download_proxy.send_event(AppEvent::DownloadChanged(item));
             });
         if url == NEW_TAB_URL {
-            builder = builder.with_html(include_str!("../assets/newtab.html"));
+            builder = builder.with_html(html_with_styles(
+                include_str!("../assets/newtab.html"),
+                include_str!("../assets/newtab.css"),
+            ));
         } else {
             builder = builder.with_url("about:blank");
         }

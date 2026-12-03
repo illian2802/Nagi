@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="newTabTitle">Nouvel onglet — Nagi</title>
+  <style>
+    /* NAGI_STYLES */
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="masthead"><span class="mark"><svg viewBox="10 9 34 30" aria-hidden="true"><path fill="#f5f7fa" d="M10 20V9H17L32 26V9H44L39 14V39H32L17 22V20ZM10 39V23H17V39Z"/><path fill="#49a996" d="M39 9L44 9L39 14Z"/></svg></span><span class="wordmark">Nagi</span><span data-i18n="homeTagline">Votre espace de navigation</span></div>
+    <section class="hero">
+      <h1 data-i18n="headline">Le web, sans détour</h1>
+      <p class="lede" data-i18n="lede">Une page légère pour repartir là où vous voulez. Cherchez un sujet ou ouvrez un favori.</p>
+      <form class="search" id="search-form">
+        <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="query" data-i18n-aria="searchWeb" data-i18n-placeholder="searchWeb" aria-label="Rechercher sur le web" autocomplete="off" placeholder="Rechercher sur le web">
+        <button type="submit" data-i18n-aria="search"><svg viewBox="0 0 24 24"><path d="M5 12h13M12 6l6 6-6 6"/></svg></button>
+      </form>
+    </section>
+    <section class="lower">
+      <div class="home-card">
+        <div class="section-head"><h2 data-i18n="quickLinks">Accès rapides</h2><span class="section-hint" data-i18n="essentials">Les essentiels du web</span></div>
+        <div class="shortcuts">
+          <a class="shortcut" href="https://www.google.com/"><span class="shortcut-mark">G</span><span class="shortcut-label">Google</span></a>
+          <a class="shortcut" href="https://www.youtube.com/"><span class="shortcut-mark">Y</span><span class="shortcut-label">YouTube</span></a>
+          <a class="shortcut" href="https://www.wikipedia.org/"><span class="shortcut-mark">W</span><span class="shortcut-label">Wikipedia</span></a>
+        </div>
+      </div>
+      <div class="home-card">
+        <div class="section-head"><h2 data-i18n="yourFavorites">Vos favoris</h2><span class="section-hint" id="bookmark-count"></span></div>
+        <div class="bookmark-list" id="bookmark-list"></div>
+      </div>
+    </section>
+    <footer class="foot"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5.2c0 4.5-2.8 7.8-7 9.8-4.2-2-7-5.3-7-9.8V6z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="adFilter">Filtrage des domaines publicitaires connus</span><span class="foot-sep"></span><span data-i18n="profileKept">Profil conservé sur cet appareil</span></footer>
+  </main>
+  <script>
+    const search = document.getElementById('query');
+    document.getElementById('search-form').addEventListener('submit', event => { event.preventDefault(); if (search.value.trim()) window.ipc.postMessage(JSON.stringify({ action: 'navigate', url: search.value })); });
+    let language = 'en';
+    const t = key => window.NagiI18n.t(key, language);
+    window.nagiSetHome = ({ bookmarks = [], dark_mode = false, language: selectedLanguage = 'en' } = {}) => {
+      language = window.NagiI18n.normalize(selectedLanguage);
+      window.NagiI18n.apply(document, language);
+      document.documentElement.dataset.theme = dark_mode ? 'dark' : 'light';
+      const list = document.getElementById('bookmark-list');
+      document.getElementById('bookmark-count').textContent = bookmarks.length ? `${bookmarks.length}` : '';
+      list.replaceChildren();
+      if (!bookmarks.length) { const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = t('emptyHome'); list.append(empty); return; }
+      bookmarks.slice(0, 5).forEach(item => {
+        const button = document.createElement('button'); button.className = 'bookmark'; button.type = 'button'; button.title = item.url;
+        button.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-3.8L6 21z"/></svg>';
+        const label = document.createElement('span'); label.textContent = item.title; button.append(label);
+        button.addEventListener('click', () => window.ipc.postMessage(JSON.stringify({ action: 'navigate', url: item.url })));
+        list.append(button);
+      });
+    };
+    search.focus();
+    document.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'l') { event.preventDefault(); search.focus(); search.select(); } });
+  </script>
+</body>
+</html>
