@@ -1,4 +1,4 @@
-# Nagi 0.5.0 — a lightweight desktop browser
+# Nagi 0.7.0 — a lightweight browser
 
 Nagi is built with Rust and Wry. It has tabs, search, bookmarks, history, downloads and a new-tab page.
 
@@ -67,7 +67,7 @@ Browser profiles:
 
 ## Releases and updates
 
-Version tags build a Windows installer and a Linux x86_64 archive. GitHub Actions also compiles macOS Apple silicon and Intel builds and packages a universal app for validation; the unsigned app is not attached to public releases. Nagi checks GitHub Releases for its platform's matching asset. Updates open in the default browser and are installed by the user; they are never applied silently.
+Version tags build a Windows installer, a Linux x86_64 archive, and an Android APK. GitHub Actions also compiles macOS Apple silicon and Intel builds and packages a universal app for validation; the unsigned app is not attached to public releases. Nagi checks GitHub Releases for its platform's matching asset. Updates open in the default browser and are installed by the user; they are never applied silently.
 
 The Linux release currently targets Ubuntu 24.04 or compatible x86_64 desktops with WebKitGTK 4.1. The macOS build remains unavailable for public download until Apple Developer signing and notarization are configured.
 

@@ -253,8 +253,49 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  android-build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Check release tag
+        id: release-version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            version="${BASH_REMATCH[1]}"
+          else
+            echo "Use a stable tag such as v0.7.0" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build Android APK
+        run: |
+          chmod +x android/gradlew
+          ./android/gradlew --no-daemon -p android -PnagiVersion="${{ steps.release-version.outputs.version }}" assembleDebug
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/Nagi-Android-${GITHUB_REF_NAME}.apk"
+      - name: Upload Android APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nagi-android-apk
+          path: dist/Nagi-Android-*.apk
+          if-no-files-found: error
+          retention-days: 1
+
   publish-release:
-    needs: [windows-build, linux-build]
+    needs: [windows-build, linux-build, android-build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -269,6 +310,11 @@ jobs:
         with:
           name: nagi-linux-x86_64
           path: dist
+      - name: Download Android APK
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: nagi-android-apk
+          path: dist
       - name: Publish GitHub release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
@@ -277,4 +323,5 @@ jobs:
           files: |
             dist/Nagi-Installer.exe
             dist/Nagi-Linux-x86_64.tar.gz
+            dist/Nagi-Android-*.apk
           token: ${{ secrets.GITHUB_TOKEN }}

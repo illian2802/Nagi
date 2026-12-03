@@ -382,7 +382,7 @@ public final class MainActivity extends Activity {
             BrowserTab active = activeIndex >= 0 && activeIndex < tabs.size() ? tabs.get(activeIndex) : null;
             boolean bookmarked = active != null && bookmarkIndex(active.url) >= 0;
             JSONObject settings = getPreferences();
-            settings.put("version", "0.6.0");
+            settings.put("version", BuildConfig.VERSION_NAME);
             settings.put("update_repository", "");
             settings.put("update_asset", "Nagi-Android.apk");
             settings.put("ad_blocking_available", true);
