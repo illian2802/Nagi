@@ -10,32 +10,35 @@
     :root { color-scheme: light; font: 15px "Nagi Sans", "Segoe UI", sans-serif; color: #182531; background: #f7f8fa; }
     * { box-sizing: border-box; }
     body { min-height: 100vh; margin: 0; background: #f7f8fa; }
-    .page { width: min(100% - 56px, 980px); margin: 0 auto; padding: clamp(60px, 12vh, 116px) 0 72px; animation: page-enter 380ms cubic-bezier(.2,.75,.25,1) both; }
+    .page { width: min(100% - 64px, 1040px); margin: 0 auto; padding: clamp(48px, 9vh, 84px) 0 56px; animation: page-enter 380ms cubic-bezier(.2,.75,.25,1) both; }
     .masthead { display: flex; align-items: center; gap: 12px; color: #667581; font-size: 13px; animation: rise-in 420ms 40ms cubic-bezier(.2,.75,.25,1) both; }
     .mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: #142c3b; color: #70d6c2; font-size: 18px; font-weight: 600; transition: transform 200ms ease, box-shadow 200ms ease; }
     .mark svg { display:block; width:22px; height:20px; }
     .mark:hover { transform: rotate(-5deg) scale(1.06); box-shadow: 0 5px 14px #142c3b24; }
     .wordmark { color: #182531; font-size: 16px; font-weight: 600; }
-    .hero { position: relative; margin-top: clamp(68px, 13vh, 132px); animation: rise-in 480ms 90ms cubic-bezier(.2,.75,.25,1) both; }
+    .hero { position: relative; margin-top: clamp(72px, 11vh, 112px); animation: rise-in 480ms 90ms cubic-bezier(.2,.75,.25,1) both; }
     .hero::before { position: absolute; top: -26px; left: -24px; width: 2px; height: 72px; background: #43ad98; content: ""; }
     h1 { max-width: 640px; margin: 0; font-size: clamp(36px, 5vw, 56px); font-weight: 400; line-height: 1.08; letter-spacing: -.02em; }
     .lede { max-width: 530px; margin: 18px 0 0; color: #61707c; font-size: 16px; line-height: 1.55; }
-    .search { display: flex; align-items: center; gap: 12px; width: min(100%, 650px); height: 56px; margin-top: 34px; padding: 0 18px; border: 1px solid #dce3e9; border-radius: 11px; background: #fff; box-shadow: 0 3px 12px #17212e0a; transition: border-color 140ms ease, box-shadow 140ms ease; }
+    .search { display: flex; align-items: center; gap: 12px; width: min(100%, 720px); height: 56px; margin-top: 30px; padding: 0 14px 0 18px; border: 1px solid #dce3e9; border-radius: 11px; background: #fff; box-shadow: 0 3px 12px #17212e0a; transition: border-color 140ms ease, box-shadow 140ms ease; }
     .search:focus-within { border-color: #48aa98; box-shadow: 0 0 0 3px #48aa9818; }
     .search svg { width: 19px; height: 19px; flex: 0 0 19px; fill: none; stroke: #74838e; stroke-width: 1.6; stroke-linecap: round; }
     .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #1c2935; font: inherit; }
     .search input::placeholder { color: #87939e; }
+    .search:focus-within button { background: #1b4a58; }
     .search button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 7px; background: #173447; color: #fff; transition: background 140ms ease, transform 140ms ease; }
     .search button:hover { background: #214b5d; transform: translateX(2px); }
     .search button:active { transform: scale(.94); }
     .search button svg { width: 17px; height: 17px; stroke: currentColor; }
-    .lower { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(240px, .75fr); gap: clamp(36px, 7vw, 88px); max-width: 820px; margin-top: 64px; animation: rise-in 520ms 160ms cubic-bezier(.2,.75,.25,1) both; }
-    .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+    .lower { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr); gap: 16px; max-width: 980px; margin-top: 56px; animation: rise-in 520ms 160ms cubic-bezier(.2,.75,.25,1) both; }
+    .home-card { min-width: 0; min-height: 144px; padding: 18px 18px 14px; border: 1px solid #e1e6ea; border-radius: 12px; background: #fff; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     h2 { margin: 0; font-size: 14px; font-weight: 500; }
     .section-hint { color: #7c8994; font-size: 12px; }
     .shortcuts { display: grid; grid-template-columns: repeat(3, minmax(84px, 1fr)); gap: 8px; }
     .shortcut { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 9px; border: 1px solid transparent; border-radius: 9px; color: #33424e; text-decoration: none; transition: border-color 150ms ease, background 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
     .shortcut:hover { border-color: #e4e9ed; background: #fff; transform: translateY(-2px); box-shadow: 0 4px 12px #17212e0a; }
+    .shortcut:focus-visible, .bookmark:focus-visible, .search button:focus-visible { outline: 2px solid #328e7e; outline-offset: 2px; }
     .shortcut-mark { width: 29px; height: 29px; flex: 0 0 29px; display: grid; place-items: center; border: 1px solid #e6ebef; border-radius: 8px; background: #fff; color: #55707e; font-size: 12px; font-weight: 500; }
     .shortcut-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
     .bookmark-list { display: grid; gap: 2px; }
@@ -45,7 +48,7 @@
     .bookmark svg { width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: #73828e; stroke-width: 1.5; }
     .bookmark span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .empty { padding: 7px 0; color: #77848e; font-size: 13px; line-height: 1.5; }
-    .foot { display: flex; align-items: center; gap: 8px; margin-top: 70px; color: #74828e; font-size: 12px; animation: rise-in 520ms 220ms cubic-bezier(.2,.75,.25,1) both; }
+    .foot { display: flex; align-items: center; gap: 8px; margin-top: 28px; color: #74828e; font-size: 12px; animation: rise-in 520ms 220ms cubic-bezier(.2,.75,.25,1) both; }
     .foot svg { width: 15px; height: 15px; fill: none; stroke: #398f7f; stroke-width: 1.6; }
     .foot-sep { width: 3px; height: 3px; border-radius: 50%; background: #aab4bc; }
     @keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
@@ -57,11 +60,11 @@
     :root[data-theme="dark"] body { background: #111a22; }
     :root[data-theme="dark"] .wordmark, :root[data-theme="dark"] h1, :root[data-theme="dark"] .shortcut { color: #e0e9ee; }
     :root[data-theme="dark"] .lede, :root[data-theme="dark"] .section-hint, :root[data-theme="dark"] .foot { color: #a4b2bc; }
-    :root[data-theme="dark"] .search, :root[data-theme="dark"] .shortcut-mark { background: #1b2832; border-color: #34434e; color: #dce6ec; }
+    :root[data-theme="dark"] .search, :root[data-theme="dark"] .shortcut-mark, :root[data-theme="dark"] .home-card { background: #1b2832; border-color: #34434e; color: #dce6ec; }
     :root[data-theme="dark"] .search input { color: #e3edf2; }
     :root[data-theme="dark"] .shortcut:hover, :root[data-theme="dark"] .bookmark:hover { background: #24323c; border-color: #3a4a55; }
     :root[data-theme="dark"] .bookmark { color: #d3dee5; }
-    @media (max-width: 640px) { .page { width: calc(100% - 40px); padding-top: 52px; } .hero { margin-top: 78px; } .lower { grid-template-columns: 1fr; gap: 34px; margin-top: 48px; } .shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot { margin-top: 46px; } }
+    @media (max-width: 640px) { .page { width: calc(100% - 40px); padding-top: 40px; } .hero { margin-top: 68px; } .lower { grid-template-columns: 1fr; gap: 12px; margin-top: 40px; } .home-card { min-height: 0; padding: 16px; } .shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .foot { margin-top: 24px; flex-wrap: wrap; } }
   </style>
 </head>
 <body>
@@ -77,7 +80,7 @@
       </form>
     </section>
     <section class="lower">
-      <div>
+      <div class="home-card">
         <div class="section-head"><h2 data-i18n="quickLinks">Accès rapides</h2><span class="section-hint" data-i18n="essentials">Les essentiels du web</span></div>
         <div class="shortcuts">
           <a class="shortcut" href="https://www.google.com/"><span class="shortcut-mark">G</span><span class="shortcut-label">Google</span></a>
@@ -85,7 +88,7 @@
           <a class="shortcut" href="https://www.wikipedia.org/"><span class="shortcut-mark">W</span><span class="shortcut-label">Wikipedia</span></a>
         </div>
       </div>
-      <div>
+      <div class="home-card">
         <div class="section-head"><h2 data-i18n="yourFavorites">Vos favoris</h2><span class="section-hint" id="bookmark-count"></span></div>
         <div class="bookmark-list" id="bookmark-list"></div>
       </div>

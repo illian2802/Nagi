@@ -21,23 +21,28 @@
     .brand-mark svg { display:block; width:18px; height:17px; }
     .brand-mark { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: #142c3b; color: #70d6c2; font-size: 14px; font-weight: 600; }
     .brand-name { font-size: 15px; font-weight: 600; letter-spacing: .01em; }
-    .tabs { display: flex; align-items: center; align-self: stretch; gap: 4px; min-width: 0; flex: 1; overflow: hidden; }
-    .tab { position: relative; height: 32px; min-width: 104px; max-width: 220px; flex: 1 1 170px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #617080; text-align: left; transition: background 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
-    .tab:hover { background: #e9edf2; }
-    .tab.active { background: #fff; border-color: #e5e9ee; color: #17212e; box-shadow: 0 1px 2px #142c3b0b; }
+    .tabs { display: flex; align-items: center; align-self: stretch; gap: 4px; min-width: 0; flex: 1; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-item { position: relative; height: 32px; min-width: 92px; max-width: 220px; flex: 0 1 176px; display: flex; align-items: center; gap: 2px; padding: 0 4px 0 2px; border: 1px solid transparent; border-radius: 8px; color: #617080; transition: background 150ms ease, border-color 150ms ease, color 150ms ease; }
+    .tab-item:hover { background: #e9edf2; }
+    .tab-item.active { background: #fff; border-color: #e1e6eb; color: #17212e; }
+    .tab-item.active::after { position: absolute; right: 12px; bottom: -1px; left: 12px; height: 2px; border-radius: 2px 2px 0 0; background: #328e7e; content: ""; }
+    .tab { height: 30px; min-width: 0; flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: inherit; text-align: left; }
+    .tab:focus-visible, .close-tab:focus-visible, .new-tab:focus-visible, .icon-button:focus-visible, .panel-tab:focus-visible, .folder-button:focus-visible { outline: 2px solid #328e7e; outline-offset: 1px; }
     .tab-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #8da0ad; }
-    .tab.active .tab-dot { background: #36a994; }
+    .tab-item.active .tab-dot { background: #36a994; }
     .tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-    .close-tab { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #7a8793; font-size: 16px; line-height: 1; opacity: .62; transition: background 140ms ease, opacity 140ms ease, transform 140ms ease; }
-    .close-tab:hover { background: #e9edf2; opacity: 1; transform: scale(1.08); }
+    .close-tab { width: 22px; height: 22px; flex: 0 0 22px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #7a8793; font: inherit; font-size: 16px; line-height: 1; opacity: .62; transition: background 140ms ease, opacity 140ms ease; }
+    .close-tab:hover { background: #e1e7eb; opacity: 1; }
     .icon-button { display: inline-grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #526170; transition: background 140ms ease, color 140ms ease, transform 140ms ease; }
     .icon-button:hover { background: #e8edf2; color: #17212e; }
     .icon-button:active { background: #dfe7eb; transform: scale(.93); }
     .icon-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
     .icon-button:disabled { opacity: .38; cursor: default; }
     .icon-button:disabled:active { transform: none; }
-    .new-tab { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: #526170; font-size: 21px; transition: background 140ms ease, color 140ms ease, transform 140ms ease; }
-    .new-tab:hover { background: #e8edf2; }
+    .new-tab { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: #526170; transition: background 140ms ease, color 140ms ease; }
+    .new-tab svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+    .new-tab:hover { background: #e8edf2; color: #17212e; }
     .nav-row { height: 46px; display: flex; align-items: center; gap: 4px; padding-top: 5px; }
     .address-wrap { height: 38px; min-width: 120px; flex: 1; display: flex; align-items: center; gap: 9px; margin-left: 6px; padding: 0 12px; border: 1px solid #dce2e8; border-radius: 9px; background: #fff; transition: border-color 140ms ease, box-shadow 140ms ease; }
     .address-wrap:focus-within { border-color: #45aa98; box-shadow: 0 0 0 2px #45aa981a; }
@@ -95,16 +100,20 @@
     .settings-panel[hidden], .bookmark-list[hidden] { display: none; }
     :root[data-theme="dark"] { color-scheme: dark; color: #dce6ec; }
     :root[data-theme="dark"] body { background: #111a22; }
-    :root[data-theme="dark"] .tab { color: #9aabb6; }
-    :root[data-theme="dark"] .tab:hover, :root[data-theme="dark"] .icon-button:hover, :root[data-theme="dark"] .new-tab:hover { background: #26343e; color: #e3edf2; }
-    :root[data-theme="dark"] .tab.active, :root[data-theme="dark"] .address-wrap, :root[data-theme="dark"] .popover { background: #1b2832; border-color: #34434e; color: #e3edf2; }
+    :root[data-theme="dark"] .tab-item { color: #9aabb6; }
+    :root[data-theme="dark"] .tab-item:hover, :root[data-theme="dark"] .icon-button:hover, :root[data-theme="dark"] .new-tab:hover { background: #26343e; color: #e3edf2; }
+    :root[data-theme="dark"] .close-tab:hover, :root[data-theme="dark"] .icon-button:active { background: #34434e; }
+    :root[data-theme="dark"] .tab-item.active, :root[data-theme="dark"] .address-wrap, :root[data-theme="dark"] .popover { background: #1b2832; border-color: #34434e; color: #e3edf2; }
     :root[data-theme="dark"] .address-wrap { border-color: #34434e; }
     :root[data-theme="dark"] #address { color: #e3edf2; }
     :root[data-theme="dark"] .popover-note { background: #23313b; color: #bdcbd3; }
     :root[data-theme="dark"] .panel-tab { color: #aab8c1; }
     :root[data-theme="dark"] .panel-tab.active { background: #25433f; color: #8de0ca; }
-    :root[data-theme="dark"] .bookmark-item:hover, :root[data-theme="dark"] .folder-button, :root[data-theme="dark"] .setting-row select { background: #24323c; border-color: #3a4a55; color: #e0e9ee; }
-    :root[data-theme="dark"] .setting-check, :root[data-theme="dark"] .setting-row { color: #c0ccd3; }
+    :root[data-theme="dark"] .panel-tab:hover, :root[data-theme="dark"] .folder-button:hover { background: #2b3a45; }
+    :root[data-theme="dark"] .bookmark-item:hover, :root[data-theme="dark"] .folder-button, :root[data-theme="dark"] .setting-row select, :root[data-theme="dark"] .account-field input { background: #24323c; border-color: #3a4a55; color: #e0e9ee; }
+    :root[data-theme="dark"] .setting-check, :root[data-theme="dark"] .setting-row, :root[data-theme="dark"] .account-field { color: #c0ccd3; }
+    :root[data-theme="dark"] .account-user-email { color: #c0ccd3; }
+    :root[data-theme="dark"] .account-link { color: #8de0ca; }
     :root[data-theme="dark"] .empty-bookmarks, :root[data-theme="dark"] .popover-meta { color: #a1afb8; }
     :root[data-theme="dark"] .update-status { color: #a1afb8; }
     :root[data-theme="dark"] .loading-line { background: #72d5c0; }
@@ -113,7 +122,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
-    @media (max-width: 640px) { .brand { flex-basis: 30px; } .brand-name { display: none; } .tab { min-width: 76px; padding: 0 7px; } .address-hint, .shield-label { display: none; } .shield-button { width: 34px; padding: 0; justify-content: center; } }
+    @media (max-width: 640px) { .brand { flex-basis: 30px; } .brand-name { display: none; } .tab-item { min-width: 76px; } .address-hint, .shield-label { display: none; } .shield-button { width: 34px; padding: 0; justify-content: center; } }
   </style>
 </head>
 <body>
@@ -121,6 +130,7 @@
   <div class="tab-row">
     <div class="brand" aria-label="Nagi"><span class="brand-mark"><svg viewBox="10 9 34 30" aria-hidden="true"><path fill="#f5f7fa" d="M10 20V9H17L32 26V9H44L39 14V39H32L17 22V20ZM10 39V23H17V39Z"/><path fill="#49a996" d="M39 9L44 9L39 14Z"/></svg></span><span class="brand-name">Nagi</span></div>
     <div class="tabs" id="tabs" role="tablist" aria-label="Onglets"></div>
+    <button class="new-tab" id="new-tab-button" type="button" title="Nouvel onglet" aria-label="Nouvel onglet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
   <div class="nav-row">
     <button class="icon-button" data-action="back" data-i18n-aria="back" data-i18n-title="back" aria-label="Précédent" title="Précédent">
@@ -156,12 +166,12 @@
   </div>
   <div class="popover" id="popover" hidden>
     <div class="popover-head"><span class="popover-title" id="popover-title">Favoris</span><span class="popover-meta" id="panel-count"></span></div>
-    <div class="panel-tabs" role="tablist" aria-label="Outils du navigateur">
-      <button class="panel-tab active" data-panel="bookmarks" data-i18n="favorites" role="tab">Favoris</button>
-      <button class="panel-tab" data-panel="history" data-i18n="history" role="tab">Historique</button>
-      <button class="panel-tab" data-panel="downloads" data-i18n="downloads" role="tab">Téléchargements</button>
-      <button class="panel-tab" data-panel="settings" data-i18n="settings" role="tab">Réglages</button>
-    </div>
+    <nav class="panel-tabs" aria-label="Outils du navigateur">
+      <button class="panel-tab active" data-panel="bookmarks" data-i18n="favorites" type="button" aria-pressed="true">Favoris</button>
+      <button class="panel-tab" data-panel="history" data-i18n="history" type="button" aria-pressed="false">Historique</button>
+      <button class="panel-tab" data-panel="downloads" data-i18n="downloads" type="button" aria-pressed="false">Téléchargements</button>
+      <button class="panel-tab" data-panel="settings" data-i18n="settings" type="button" aria-pressed="false">Réglages</button>
+    </nav>
     <div class="popover-note" id="protection-note">
       <svg viewBox="0 0 24 24"><path d="M12 3 19 6v5.2c0 4.5-2.8 7.8-7 9.8-4.2-2-7-5.3-7-9.8V6z"/><path d="m9 12 2 2 4-4"/></svg>
       <span data-i18n="protectionNote">Le filtrage Nagi bloque des domaines publicitaires et de suivi connus. Certaines annonces intégrées aux sites peuvent rester visibles.</span>
@@ -223,6 +233,7 @@
     const send = (action, fields = {}) => window.ipc.postMessage(JSON.stringify({ action, ...fields }));
     const address = document.getElementById('address');
     const tabs = document.getElementById('tabs');
+    const newTabButton = document.getElementById('new-tab-button');
     const popover = document.getElementById('popover');
     const shield = document.getElementById('shield-button');
     const star = document.getElementById('bookmark-button');
@@ -408,22 +419,25 @@
       languageSelect.value = language;
       tabs.replaceChildren();
       for (const item of items) {
+        const tabItem = document.createElement('div');
+        tabItem.className = `tab-item${item.active ? ' active' : ''}`;
         const tab = document.createElement('button');
-        tab.className = `tab${item.active ? ' active' : ''}`;
+        tab.className = 'tab';
         tab.type = 'button';
         tab.setAttribute('role', 'tab');
         tab.setAttribute('aria-selected', String(item.active));
         const tabLabel = item.label === 'Nouvel onglet' ? t('newTab') : item.label;
         tab.title = tabLabel;
+        tab.setAttribute('aria-label', tabLabel);
         tab.addEventListener('click', () => send('activate-tab', { tab_id: item.id }));
         const dot = document.createElement('span'); dot.className = 'tab-dot'; dot.setAttribute('aria-hidden', 'true');
         const label = document.createElement('span'); label.className = 'tab-label'; label.textContent = tabLabel;
-        const close = document.createElement('span'); close.className = 'close-tab'; close.textContent = '×'; close.title = t('closeTab'); close.setAttribute('role', 'button'); close.tabIndex = 0;
+        const close = document.createElement('button'); close.className = 'close-tab'; close.type = 'button'; close.textContent = '×'; close.title = `${t('closeTab')} ${tabLabel}`; close.setAttribute('aria-label', `${t('closeTab')} ${tabLabel}`);
         close.addEventListener('click', event => { event.stopPropagation(); send('close-tab', { tab_id: item.id }); });
-        close.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); send('close-tab', { tab_id: item.id }); } });
-        tab.append(dot, label, close); tabs.append(tab);
+        tab.append(dot, label); tabItem.append(tab, close); tabs.append(tabItem);
       }
-      const add = document.createElement('button'); add.className = 'new-tab'; add.type = 'button'; add.textContent = '+'; add.title = t('newTab'); add.setAttribute('aria-label', t('newTab')); add.addEventListener('click', () => send('new-tab')); tabs.append(add);
+      newTabButton.title = t('newTab'); newTabButton.setAttribute('aria-label', t('newTab'));
+      tabs.querySelector('.tab-item.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       if (document.activeElement !== address) address.value = currentAddress || '';
       document.querySelector('[data-action="back"]').disabled = !can_go_back;
       document.querySelector('[data-action="forward"]').disabled = !can_go_forward;
@@ -462,7 +476,11 @@
       document.getElementById('downloads-folder').hidden = currentPanel !== 'downloads';
       document.getElementById('settings-panel').hidden = currentPanel !== 'settings';
       list.hidden = currentPanel === 'settings';
-      document.querySelectorAll('.panel-tab').forEach(button => button.classList.toggle('active', button.dataset.panel === currentPanel));
+      document.querySelectorAll('.panel-tab').forEach(button => {
+        const selected = button.dataset.panel === currentPanel;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
       list.replaceChildren();
       if (!items.length) {
         const empty = document.createElement('div'); empty.className = 'empty-bookmarks';
@@ -496,6 +514,7 @@
       if (!event.target.closest('#popover') && !event.target.closest('#shield-button') && !event.target.closest('#history-button') && !event.target.closest('#downloads-button')) setPopoverOpen(false);
     });
     shield.addEventListener('click', () => setPopoverOpen(popover.hidden));
+    newTabButton.addEventListener('click', () => send('new-tab'));
     document.getElementById('history-button').addEventListener('click', () => { currentPanel = 'history'; setPopoverOpen(true); renderPanel(); });
     document.getElementById('downloads-button').addEventListener('click', () => { currentPanel = 'downloads'; setPopoverOpen(true); renderPanel(); });
     document.querySelectorAll('.panel-tab').forEach(button => button.addEventListener('click', () => { currentPanel = button.dataset.panel; renderPanel(); }));
@@ -530,7 +549,6 @@
       else checkForUpdates(updateRepository, updateCurrentVersion, updateAssetName, true);
     });
     document.getElementById('address-form').addEventListener('submit', event => { event.preventDefault(); send('navigate', { url: address.value }); });
-    address.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); send('navigate', { url: address.value }); } });
     document.addEventListener('keydown', event => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'l') { event.preventDefault(); address.focus(); address.select(); }
       else if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 't') { event.preventDefault(); send('reopen-tab'); }
