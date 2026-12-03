@@ -33,7 +33,7 @@ jobs:
           if ($manifest -notmatch "(?m)^version = `"$([regex]::Escape($version))`"$") { throw 'Could not set Cargo package version.' }
           [System.IO.File]::WriteAllText((Resolve-Path rust/app/Cargo.toml), $manifest, [System.Text.UTF8Encoding]::new($false))
           $lock = Get-Content rust/app/Cargo.lock -Raw
-          $lockPattern = '(?s)(\[\[package\]\]\r?\nname = "nagi-browser"\r?\nversion = ")[^"]+("'
+          $lockPattern = '(?s)(\[\[package\]\]\r?\nname = "nagi-browser"\r?\nversion = ")[^"]+(")'
           $lock = [regex]::Replace($lock, $lockPattern, "`${1}$version`${2}")
           if ($lock -notmatch "(?s)\[\[package\]\]\r?\nname = `"nagi-browser`"\r?\nversion = `"$([regex]::Escape($version))`"") { throw 'Could not set locked Nagi package version.' }
           [System.IO.File]::WriteAllText((Resolve-Path rust/app/Cargo.lock), $lock, [System.Text.UTF8Encoding]::new($false))
@@ -114,7 +114,7 @@ jobs:
               raise SystemExit("Could not set Cargo package version")
           manifest.write_text(text)
           lock = Path("rust/app/Cargo.lock")
-          text, count = re.subn(r'(?s)(\[\[package\]\]\nname = "nagi-browser"\nversion = ")[^"]+("', rf'\g<1>{version}\g<2>', lock.read_text(), count=1)
+          text, count = re.subn(r'(?s)(\[\[package\]\]\nname = "nagi-browser"\nversion = ")[^"]+(")', rf'\g<1>{version}\g<2>', lock.read_text(), count=1)
           if count != 1:
               raise SystemExit("Could not set locked Nagi package version")
           lock.write_text(text)
@@ -215,7 +215,7 @@ jobs:
               raise SystemExit("Could not set Cargo package version")
           manifest.write_text(text)
           lock = Path("rust/app/Cargo.lock")
-          text, count = re.subn(r'(?s)(\[\[package\]\]\nname = "nagi-browser"\nversion = ")[^"]+("', rf'\g<1>{version}\g<2>', lock.read_text(), count=1)
+          text, count = re.subn(r'(?s)(\[\[package\]\]\nname = "nagi-browser"\nversion = ")[^"]+(")', rf'\g<1>{version}\g<2>', lock.read_text(), count=1)
           if count != 1:
               raise SystemExit("Could not set locked Nagi package version")
           lock.write_text(text)
