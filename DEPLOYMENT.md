@@ -8,7 +8,7 @@ Nagi's static download website is in `site/`. It can be imported into Vercel wit
 
 ## Releases
 
-Push a stable version tag such as `v0.7.0` to start `.github/workflows/release.yml`. The workflow synchronizes the app's package version and lockfile entry to the tag, builds with locked dependencies, then publishes a GitHub Release containing `Nagi-Installer.exe` for Windows, `Nagi-Linux-x86_64.tar.gz` for Linux, and `Nagi-Android-v<version>.apk` for Android. The Linux archive targets x86_64 with WebKitGTK 4.1.
+Push a stable version tag such as `v0.7.1` to start `.github/workflows/release.yml`. The workflow synchronizes the app's package version and lockfile entry to the tag, builds with locked dependencies, then publishes a GitHub Release containing `Nagi-Installer.exe` for Windows, `Nagi-Linux-x86_64.tar.gz` for Linux, and `Nagi-Android-v<version>.apk` for Android. The Linux archive targets x86_64 with WebKitGTK 4.1.
 
 The workflow also builds and packages macOS Apple silicon and Intel versions for validation. The macOS app is unsigned and not notarized, so it is not attached to the public release.
 

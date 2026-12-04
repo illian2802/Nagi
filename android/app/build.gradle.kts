@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
 }
 
-val nagiVersion = providers.gradleProperty("nagiVersion").getOrElse("0.7.0")
+val nagiVersion = providers.gradleProperty("nagiVersion").getOrElse("0.7.1")
 val nagiVersionParts = nagiVersion.split(".").map { it.toInt() }
 require(nagiVersionParts.size == 3) { "nagiVersion must use MAJOR.MINOR.PATCH" }
 val nagiVersionCode = nagiVersionParts[0] * 1_000_000 + nagiVersionParts[1] * 1_000 + nagiVersionParts[2]

@@ -27,7 +27,7 @@ try {
     $builtApk = Join-Path $projectRoot 'app/build/outputs/apk/debug/app-debug.apk'
     $outputDir = Join-Path $projectRoot 'output'
     New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
-    $outputApk = Join-Path $outputDir 'Nagi-Android-v0.7.0.apk'
+    $outputApk = Join-Path $outputDir 'Nagi-Android-v0.7.1.apk'
     Copy-Item -LiteralPath $builtApk -Destination $outputApk -Force
     Write-Output "APK ready: $outputApk"
 }

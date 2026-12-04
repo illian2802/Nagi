@@ -1,4 +1,4 @@
-# Nagi 0.7.0 — a lightweight browser
+# Nagi 0.7.1 — a lightweight browser
 
 Nagi is built with Rust and Wry. It has tabs, search, bookmarks, history, downloads and a new-tab page.
 
